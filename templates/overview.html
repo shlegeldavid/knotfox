@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% import "base.html" as ui %}
+{% import "live-tools.html" as progress_ui %}
+{% import "grade.html" as grade %}
+
+{% macro assessment(value) %}
+    <section class="owner-card assessment-card" data-freshness="{% if value.stale %}stale{% else %}current{% endif %}">
+        {% if value.stale %}
+        <h2>Последняя оценка</h2>
+        <p>Предыдущий подтверждённый запуск · <strong class="stale-marker"><span aria-hidden="true">⚠</span> Оценка устарела</strong></p>
+        {% else %}
+        <h2 data-gate="{{ value.metrics.gate_state }}">{{ value.metrics.gate }}</h2>
+        {% endif %}
+        <div class="run-identities metadata">
+            <bdi><code>{{ reference }}</code></bdi>
+            {{ ui::identifier("SHA", value.sha) }}
+            <span>{{ value.admitted_at }}</span>
+        </div>
+        <dl class="result-details">
+            {% if value.stale %}
+            <div><dt>Gate прошлого запуска</dt><dd>{{ value.metrics.gate }}</dd></div>
+            {% endif %}
+            <div><dt>Сопровождаемость</dt><dd>
+                {% if let Some(letter) = value.metrics.rating %}
+                {{ grade::sign(letter) }}
+                {% endif %}
+                {{ value.metrics.scope }}
+            </dd></div>
+            <div><dt>Дублирование</dt><dd>{{ value.metrics.duplication }} · {{ value.metrics.duplication_scope }}</dd></div>
+            <div><dt>Проверки</dt><dd>{{ value.metrics.completeness }}</dd></div>
+        </dl>
+        {% if !value.stale && !value.tools.is_empty() %}
+        <details>
+            <summary>Анализаторы сохранённого результата</summary>
+            <ul class="project-list analyzer-list">
+                {% for tool in value.tools %}
+                <li data-tool="{{ tool.name }}" data-status="{{ tool.status }}"><bdi>{{ tool.name }}</bdi>
+                    <span>{{ tool.label }}{% if let Some(reason) = tool.reason %} · {{ reason }}{% endif %}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </details>
+        {% endif %}
+        {% if let Some(exact) = value.exact %}
+        {% if value.stale %}
+        <a class="action-link" aria-label="Результат #{{ value.run }}" href="{{ exact }}">Результат #{{ value.run|truncate(8) }}</a>
+        {% else %}
+        <a class="action-link{% if work.is_none() %} primary{% endif %}" href="{{ exact }}">{% if value.metrics.gate_state == "pass" %}Открыть анализ{% else %}Разобрать причины{% endif %}</a>
+        {% endif %}
+        {% else %}
+        <p>Версия оценки отсутствует в сохранённом результате.</p>
+        {% endif %}
+    </section>
+{% endmacro %}
+
+{% block main %}
+<p class="metadata overview-trail"><a href="/owner/projects">Проекты</a> / <bdi>{{ project }}</bdi></p>
+<h1>Обзор</h1>
+<div class="owner-flow">
+    <div class="branch-line">
+        <div>
+            <div class="run-identities metadata">
+                <span>Основная ветка · <bdi><code>{{ reference }}</code></bdi></span>
+                {% if let Some(sha) = sha %}{{ ui::identifier("SHA", sha) }}{% endif %}
+            </div>
+            {% if let Some(time) = observed_at %}
+            <p class="metadata">Последнее наблюдение источника · {{ time }}</p>
+            {% endif %}
+        </div>
+        <a href="{{ history }}">История основной ветки</a>
+    </div>
+
+    {% if let Some(value) = result %}
+        {% if !value.stale %}{{ assessment(value) }}{% endif %}
+    {% endif %}
+
+    {% if let Some(run) = work %}
+    <section class="owner-card active-attempt" aria-labelledby="active-run"
+        {% if let Some(live) = progress %}data-progress-identity="{{ live.identity }}"
+        data-progress-state="{{ live.state }}" data-progress-url="{{ layout.return_to }}/progress"{% endif %}>
+        <div class="branch-line active-heading">
+            <h2 id="active-run">{{ run.status }}</h2>
+            {% if let Some(live) = progress %}
+            <p class="metadata">Статус проверен · <span data-progress-time>{{ live.checked_at }}</span></p>
+            {% endif %}
+        </div>
+        <div class="active-tools">
+            {% if let Some(live) = progress %}
+            <p data-progress-empty{% if !live.tools.is_empty() %} hidden{% endif %}>Нет данных о ходе анализа</p>
+            <div class="branch-line" data-progress-summary{% if live.tools.is_empty() %} hidden{% endif %}>
+                <strong>Анализаторы</strong><p class="metadata">{{ live.summary }}</p>
+            </div>
+            <ul class="analyzer-list analyzer-cards" aria-label="Анализаторы" data-progress-tools>
+                {{ progress_ui::analyzer_rows(live.tools) }}
+            </ul>
+            {% else %}
+            <p>Нет данных о ходе анализа</p>
+            {% endif %}
+        </div>
+        <div class="branch-line active-run-meta">
+            <div class="run-identities metadata">
+                {{ ui::identifier("Запуск", run.id) }}
+                {{ ui::identifier("SHA", run.sha) }}
+                <span>{{ run.admitted_at }}</span>
+            </div>
+            <div class="overview-actions">
+                <a class="action-link primary" aria-label="Ход проверки #{{ run.id }}" href="{{ run.href }}">Ход проверки #{{ run.id|truncate(8) }}</a>
+                <a class="action-link" href="{{ layout.return_to }}">Обновить статус</a>
+            </div>
+        </div>
+        {% if progress.is_some() %}
+        <div role="status" aria-live="polite" data-progress-announcement></div>
+        <a href="/owner/login?return_to={{ layout.return_to }}" data-progress-login hidden>Войти снова</a>
+        {% endif %}
+    </section>
+    {% else if observed && sha.is_none() %}
+    <section class="owner-card">
+        <h2>Нет подтверждения текущего коммита</h2>
+        <p>Проверьте источник в настройках и обновите страницу.</p>
+        <a class="action-link" href="/owner/projects/{{ project }}/settings">Настройки проекта</a>
+    </section>
+    {% else if result.is_none() %}
+    <section class="owner-card">
+        <h2>Нет подтверждённого запуска</h2>
+        <p>Запустите анализ зарегистрированной основной ветки через qtk или MCP, затем обновите страницу.</p>
+    </section>
+    {% endif %}
+
+    {% if let Some(value) = result %}
+        {% if value.stale %}{{ assessment(value) }}{% endif %}
+    {% endif %}
+
+        <div data-coverage-url="{{ layout.return_to }}/coverage">
+            {{ coverage|safe }}
+            <p class="metadata" data-coverage-reading hidden>Обновляем сведения о покрытии…</p>
+            <p class="metadata" data-coverage-error hidden><span></span>
+                <a class="action-link arrow" href="{{ layout.return_to }}">Обновить статус</a>
+            </p>
+            <a class="action-link arrow" href="/owner/login?return_to={{ layout.return_to }}" data-coverage-login hidden>Войти снова</a>
+            <span class="sr-only" role="status" data-coverage-announcement></span>
+        </div>
+
+    {% if !recent.is_empty() %}
+    {% if delivery_configured %}
+    <div class="overview-delivery-region" data-delivery-url="{{ layout.return_to }}/delivery">
+        {{ delivery|safe }}
+        <p class="metadata" data-delivery-reading hidden>Чтение доставки</p>
+        <p class="metadata" data-delivery-error{% if !delivery_failed %} hidden{% endif %}>Не удалось прочитать доставку.</p>
+        <a class="action-link" href="/owner/login?return_to={{ layout.return_to }}" data-delivery-login hidden>Войти снова</a>
+        <span class="sr-only" role="status" data-delivery-announcement></span>
+    </div>
+    {% endif %}
+    <section class="owner-card" aria-labelledby="recent-runs">
+        <h2 id="recent-runs">Последние запуски</h2>
+        <ul class="project-list">
+            {% for run in recent %}
+            <li>{{ ui::identifier("SHA", run.sha) }} <span class="metadata">{{ run.admitted_at }} · {{ run.status }}</span>
+                <a href="{{ run.href }}" aria-label="{{ run.action }} · запуск {{ run.id }}">{{ run.action }}</a></li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+    {% if work.is_none() %}<div><a class="action-link" href="{{ layout.return_to }}">Обновить статус</a></div>{% endif %}
+</div>
+<script src="/owner/progress.js" defer></script>
+{% endblock %}

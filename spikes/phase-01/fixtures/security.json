@@ -1,0 +1,87 @@
+{
+  "platform": "linux-x86_64",
+  "artifacts": {
+    "gitleaks": {
+      "version": "8.30.1",
+      "asset_url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz",
+      "checksum_source": "https://github.com/gitleaks/gitleaks/releases/expanded_assets/v8.30.1",
+      "asset_sha256": "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb",
+      "binary_member": "gitleaks",
+      "binary_sha256": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+      "licenses": [{"spdx": "MIT", "path": "LICENSE", "member": "LICENSE", "sha256": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6", "source": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/LICENSE"}],
+      "distribution": "Separate upstream CLI in this spike. Bundling needs the upstream MIT notice and an exact-build dependency notice inventory."
+    },
+    "trivy": {
+      "version": "0.76.2",
+      "asset_url": "https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-64bit.tar.gz",
+      "checksum_source": "https://github.com/aquasecurity/trivy/releases/expanded_assets/v0.76.2",
+      "asset_sha256": "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf",
+      "binary_member": "trivy",
+      "binary_sha256": "6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3",
+      "licenses": [
+        {"spdx": "Apache-2.0", "path": "LICENSE", "member": "LICENSE", "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4", "source": "https://github.com/aquasecurity/trivy/blob/v0.76.2/LICENSE"},
+        {"spdx": "Apache-2.0", "path": "NOTICE", "url": "https://raw.githubusercontent.com/aquasecurity/trivy/v0.76.2/NOTICE", "sha256": "aed9bc6dab87c6f6567d20bf0f5c0433a8ccd3ad7873322cf79b9244eb720a1f"}
+      ],
+      "distribution": "Optional separate upstream CLI. Redistribution needs the Apache license, NOTICE and exact-build dependency attribution."
+    }
+  },
+  "gitleaks": {
+    "config": "title = 'KnotFox synthetic'\nminVersion = '8.30.1'\n[[rules]]\nid = 'knotfox-control'\ndescription = 'Synthetic marker'\nregex = '''KNOTFOX_MARKER_[a-f0-9]{32}'''\n",
+    "invalid_config": "[[rules]\n",
+    "ignored_repo_config": "title = 'Repository fixture config'\n[[rules]]\nid = 'unrelated-control'\nregex = '''UNRELATED_FIXTURE_[a-f0-9]{32}'''\n",
+    "path": "fixture.txt",
+    "cases": [
+      {"id": "clean", "body": "fixture label\nharmless text\n", "exit": 0, "status": "clean", "findings": []},
+      {"id": "finding", "body": "fixture label\n{marker} # gitleaks:allow\n", "exit": 10, "status": "finding", "findings": [{"rule": "knotfox-control", "path": "fixture.txt", "start": [2, 2], "end": [2, 48]}]},
+      {"id": "tool-error", "body": "fixture label\nharmless error-control text\n", "exit": 1, "status": "tool-error", "findings": []}
+    ]
+  },
+  "trivy": {
+    "config": "{}\n",
+    "bundles": {
+      "db": {
+        "repository": "aquasecurity/trivy-db",
+        "schema_version": 2,
+        "manifest_sha256": "8574c52f3682a2c39abe5f706e4e5d4d5a0d4e084746777b882c2239c6e82d61",
+        "layer_sha256": "46d3d658f12e2294c3ea9280368be03bab98b620b98aa8dab910e403a24e0350",
+        "layer_bytes": 142882835,
+        "media_type": "application/vnd.aquasec.trivy.db.layer.v1.tar+gzip",
+        "created_at": "2026-11-23T07:13:23Z",
+        "updated_at": "2026-11-23T07:04:04.632673631Z",
+        "members": {
+          "metadata.json": "c01dbc73ed3836d52e232bfe4f86f1fa4b9e34cdbd42ee4961f55ffd1a59d19f",
+          "trivy.db": "f4bd5852164d046530373ad0b66a42c447f9e9393adaa6e7b75fa432b863f889"
+        },
+        "licenses": [
+          {"spdx": "Apache-2.0", "path": "LICENSE", "url": "https://raw.githubusercontent.com/aquasecurity/trivy-db/6748d2315661109443d7b1eb20d616b5f303242a/LICENSE", "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"},
+          {"spdx": "Apache-2.0", "path": "NOTICE", "url": "https://raw.githubusercontent.com/aquasecurity/trivy-db/6748d2315661109443d7b1eb20d616b5f303242a/NOTICE", "sha256": "33886b726b32f94ae3ac2d1adf4f5bfb3911f774807b271d27256e4fdc2f77f3"}
+        ],
+        "distribution": "Use the official OCI bundle separately. Apache-2.0 applies to the DB project; input advisory feed terms and attribution require review before redistribution of data."
+      },
+      "checks": {
+        "repository": "aquasecurity/trivy-checks",
+        "version": "2.3.0",
+        "revision": "6ceb33758a0f28d6e37e6cd571dc6816beeadbcc",
+        "manifest_sha256": "b0e12d009b01dcc8ca2ebbc199b9caf3922491978d21c17b61c1d7f6dc75220b",
+        "layer_sha256": "4bf8ba41d342b378e63707561806d7784373ddd6cc04fdaf085ec7f38a19ec9d",
+        "layer_bytes": 240203,
+        "media_type": "application/vnd.cncf.openpolicyagent.layer.v1.tar+gzip",
+        "created_at": "2026-10-14T08:54:44Z",
+        "licenses": [{"spdx": "MIT", "path": "LICENSE", "url": "https://raw.githubusercontent.com/aquasecurity/trivy-checks/6ceb33758a0f28d6e37e6cd571dc6816beeadbcc/LICENSE", "sha256": "2c3ff37f4059f312fb60fd567b2fc44ecf8603c6fb9a663f513e52c6ffd74022"}],
+        "distribution": "Use the official OCI bundle separately. Include the pinned MIT notice and verify included third-party material if bundling."
+      }
+    },
+    "dependency": {
+      "path": "package-lock.json",
+      "body": "{\"name\":\"knotfox-phase01-fixture\",\"version\":\"1.0.0\",\"lockfileVersion\":3,\"requires\":true,\"packages\":{\"\":{\"name\":\"knotfox-phase01-fixture\",\"version\":\"1.0.0\",\"dependencies\":{\"is-number\":\"7.0.0\"}},\"node_modules/is-number\":{\"version\":\"7.0.0\"}}}\n",
+      "type": "npm",
+      "packages": [["is-number", "7.0.0"]]
+    },
+    "iac": {
+      "path": "pod.yaml",
+      "body": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: phase-01-fixture\nspec:\n  containers:\n    - name: app\n      image: alpine:3.22\n      securityContext:\n        privileged: true\n",
+      "type": "kubernetes",
+      "required_rules": ["KSV-0017"]
+    }
+  }
+}

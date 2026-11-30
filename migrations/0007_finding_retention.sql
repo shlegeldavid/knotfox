@@ -1,0 +1,4 @@
+ALTER TABLE runs ADD COLUMN finding_max_count INTEGER NOT NULL DEFAULT 2048
+    CHECK (finding_max_count BETWEEN 1 AND 2048);
+ALTER TABLE runs ADD COLUMN finding_max_bytes INTEGER NOT NULL DEFAULT 4194304
+    CHECK (finding_max_bytes BETWEEN 1 AND 4194304);

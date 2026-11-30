@@ -1,0 +1,3144 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "KnotFox HTTP API",
+    "version": "1.0.0",
+    "description": "Self-hosted KnotFox JSON API. Use a trusted HTTPS ingress. Host must match owner policy. Origin may be absent for native clients and must match owner policy when supplied. Authorization is checked for every protected request."
+  },
+  "servers": [{"url":"/"}],
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "getLiveness",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The server process is live.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Health"}}}
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      },
+      "head": {
+        "operationId": "getLivenessHeaders",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The server process is live.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_host"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "getReadiness",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Storage is writable and required analyzers are ready.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Health"}}}
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": [
+              "server_draining",
+              "storage_unavailable",
+              "runtime_unavailable",
+              "runtime_check_busy"
+            ]
+          }
+        }
+      },
+      "head": {
+        "operationId": "getReadinessHeaders",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Storage is writable and required analyzers are ready.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_host"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": [
+              "server_draining",
+              "storage_unavailable",
+              "runtime_unavailable",
+              "runtime_check_busy"
+            ]
+          }
+        }
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "operationId": "getOpenApi",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1.1 document.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["openapi","info","paths"],
+                  "properties": {
+                    "openapi": {"const":"3.1.1"},
+                    "info": {"type":"object","additionalProperties":true},
+                    "paths": {"type":"object","additionalProperties":true}
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      },
+      "head": {
+        "operationId": "getOpenApiHeaders",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1.1 document.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_host"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      }
+    },
+    "/api/v1/github/webhook": {
+      "post": {
+        "operationId": "receiveGitHubWebhook",
+        "summary": "Accept a GitHub App delivery through the configured HTTPS ingress",
+        "security": [{"githubWebhookSignature": []}],
+        "parameters": [
+          {"name":"X-GitHub-Event","in":"header","required":true,
+           "schema":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-z0-9_]+$"}},
+          {"name":"X-GitHub-Delivery","in":"header","required":true,
+           "schema":{"type":"string","format":"uuid"}}
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Exact bytes signed by GitHub. Maximum body size is 1 MiB. Normalized delivery work is limited to 1 KiB.",
+          "content": {"application/json":{"schema":{"type":"object","additionalProperties":true}}}
+        },
+        "responses": {
+          "202": {
+            "description": "Receipt committed in SQLite. An identical delivery key, event and body receives the original status during the 72-hour retention period.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            }
+          },
+          "400": {
+            "description": "A required header is absent, repeated or malformed, or the signed JSON is invalid.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host","invalid_github_headers","invalid_github_payload"]
+          },
+          "401": {
+            "description": "The signature does not match the raw body.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_github_signature"]
+          },
+          "403": {
+            "description": "The request failed the trusted HTTPS ingress or Origin check.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["github_https_required","proxy_required","invalid_origin"]
+          },
+          "404": {
+            "description": "The GitHub App is unconfigured.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["github_app_unconfigured"]
+          },
+          "408": {
+            "description": "The body exceeded the read deadline.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["github_payload_timeout"]
+          },
+          "409": {
+            "description": "The retained delivery key already records a different event or body hash.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["github_delivery_collision"]
+          },
+          "413": {
+            "description": "The raw body or normalized work exceeds its byte limit.",
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["github_payload_too_large","github_work_too_large"]
+          },
+          "503": {
+            "description": "A retryable failure occurred before acknowledgement, including exhaustion of the per-binding, shared unbound, or global retained-key quota.",
+            "headers": {"Retry-After":{"description":"Seconds before a quota retry.","schema":{"const":60}}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["github_inbox_full","storage_unavailable","server_draining"]
+          }
+        }
+      }
+    },
+    "/api/v1/projects": {
+      "get": {
+        "operationId": "listProjects",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "project:read",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Projects"}}}
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host","invalid_assessment_id"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["project_not_found"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      },
+      "head": {
+        "operationId": "listProjectsHeaders",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "project:read",
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_host"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["project_not_found"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project}": {
+      "get": {
+        "operationId": "getProject",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "project:read",
+        "parameters": [{"$ref":"#/components/parameters/Project"}],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Project"}}}
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["project_not_found"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      },
+      "head": {
+        "operationId": "getProjectHeaders",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "project:read",
+        "parameters": [{"$ref":"#/components/parameters/Project"}],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_host"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["project_not_found"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project}/coverage": {
+      "post": {
+        "operationId": "uploadCoverage",
+        "description": "Upload raw coverage through a trusted HTTPS ingress using a CI token with coverage:write. A receipt is durable before acknowledgment and can precede a run. Claimed identity and scope await source proof. Send both identity claims when known. Identical raw SHA-256 and metadata under the same key return the existing receipt. Replacement requires an explicit expected revision and later verified evidence.",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "coverage:write",
+        "x-knotfox-header-constraints": {
+          "type": "object",
+          "properties": {
+            "X-KnotFox-SHA": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+            },
+            "X-KnotFox-Snapshot-Digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "X-KnotFox-SHA"
+              ]
+            },
+            {
+              "required": [
+                "X-KnotFox-Snapshot-Digest"
+              ]
+            }
+          ]
+        },
+        "parameters": [
+          {"$ref":"#/components/parameters/Project"},
+          {
+            "name": "Content-Length",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8388608
+            },
+            "description": "Exact raw request size in bytes. Content-Encoding and Transfer-Encoding are prohibited."
+          },
+          {
+            "name": "Digest",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^sha-256=[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
+            },
+            "description": "SHA-256 of the raw body using standard padded base64."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[!-~]{1,128}$"
+            },
+            "description": "Replay key scoped to the active registration and issuing token."
+          },
+          {
+            "name": "X-KnotFox-Scope",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._/:+@-]{1,128}$"
+            },
+            "description": "Registered Git ref, exact refs/pull/<number>/head ref, or server-configured scope name. The server independently verifies snapshot membership and commit claims."
+          },
+          {
+            "name": "X-KnotFox-Producer",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._/:+@-]{1,64}$"
+            }
+          },
+          {
+            "name": "X-KnotFox-Producer-Version",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._/:+@-]{1,64}$"
+            }
+          },
+          {
+            "name": "X-KnotFox-CI-Ref",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._/:+@-]{1,256}$"
+            }
+          },
+          {
+            "name": "X-KnotFox-SHA",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+            },
+            "description": "Claimed Git commit."
+          },
+          {
+            "name": "X-KnotFox-Snapshot-Digest",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "description": "Claimed exact KnotFox snapshot."
+          },
+          {
+            "name": "X-KnotFox-Expected-Revision",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            },
+            "description": "Expected selection revision for an explicit replacement."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Content-Type is required. Send LCOV as text/plain or Cobertura as application/xml. The body is uncompressed and bounded to 8 MiB.",
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "A new receipt was committed, or an existing matching receipt was replayed.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/CoverageReceipt"}}
+            }
+          },
+          "400": {
+            "description": "The metadata, framing, encoding or ingress host is invalid, or a body read deadline elapsed.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/Error"}}
+            },
+            "x-error-codes": [
+              "invalid_host",
+              "invalid_coverage_metadata",
+              "invalid_coverage_media_type",
+              "invalid_coverage_encoding",
+              "invalid_coverage_identity",
+              "invalid_coverage_digest",
+              "coverage_length_mismatch",
+              "coverage_upload_timeout"
+            ]
+          },
+          "401": {
+            "description": "The bearer or its project registration is no longer active.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/Error"}}
+            },
+            "x-error-codes": [
+              "invalid_token"
+            ]
+          },
+          "403": {
+            "description": "Trusted ingress, Origin or CI scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/Error"}}
+            },
+            "x-error-codes": [
+              "invalid_origin",
+              "proxy_required",
+              "scope_required"
+            ]
+          },
+          "404": {
+            "description": "The project is outside the bearer registration.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/Error"}}
+            },
+            "x-error-codes": [
+              "project_not_found"
+            ]
+          },
+          "409": {
+            "description": "The request key was already committed with a different report or metadata.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/Error"}}
+            },
+            "x-error-codes": [
+              "coverage_idempotency_conflict"
+            ]
+          },
+          "413": {
+            "description": "The declared uncompressed report exceeds 8 MiB.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/Error"}}
+            },
+            "x-error-codes": [
+              "coverage_too_large"
+            ]
+          },
+          "422": {
+            "description": "The report bytes do not match the declared SHA-256 digest.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/Error"}}
+            },
+            "x-error-codes": [
+              "coverage_digest_mismatch"
+            ]
+          },
+          "429": {
+            "description": "The upload concurrency or storage budget is full.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "Retry-After": {"$ref":"#/components/headers/RetryAfter"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/Error"}}
+            },
+            "x-error-codes": [
+              "coverage_upload_busy",
+              "coverage_quota"
+            ]
+          },
+          "503": {
+            "description": "The service is draining or storage is unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/Error"}}
+            },
+            "x-error-codes": [
+              "server_draining",
+              "storage_unavailable"
+            ]
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project}/coverage/{receipt}": {
+      "get": {
+        "operationId": "getCoverageReceipt",
+        "description": "Read a receipt through a trusted HTTPS ingress using the same active registration and issuing CI token. A pending receipt can wait up to 24 hours for source proof. Terminal states remain visible after temporary bytes are reclaimed. Deferred replacement conflicts return status conflict. A failed attempt against a known scope can identify the evidence that stayed selected.",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "coverage:write",
+        "parameters": [
+          {"$ref":"#/components/parameters/Project"},
+          {
+            "name": "receipt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The visible durable receipt.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/CoverageReceipt"}}
+            }
+          },
+          "400": {
+            "description": "The request metadata or the trusted ingress host is invalid.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/Error"}}
+            },
+            "x-error-codes": [
+              "invalid_host"
+            ]
+          },
+          "401": {
+            "description": "The bearer or its project registration is no longer active.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/Error"}}
+            },
+            "x-error-codes": [
+              "invalid_token"
+            ]
+          },
+          "403": {
+            "description": "Trusted ingress, Origin or CI scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/Error"}}
+            },
+            "x-error-codes": [
+              "invalid_origin",
+              "proxy_required",
+              "scope_required"
+            ]
+          },
+          "404": {
+            "description": "The project or receipt is unknown to this bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/Error"}}
+            },
+            "x-error-codes": [
+              "project_not_found",
+              "coverage_receipt_not_found"
+            ]
+          },
+          "503": {
+            "description": "The service is draining or storage is unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {
+              "application/json": {"schema":{"$ref":"#/components/schemas/Error"}}
+            },
+            "x-error-codes": [
+              "server_draining",
+              "storage_unavailable"
+            ]
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project}/snapshots": {
+      "post": {
+        "operationId": "uploadSnapshot",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "snapshot:write",
+        "parameters": [{"$ref":"#/components/parameters/Project"}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.knotfox.snapshot.v1": {"schema":{"$ref":"#/components/schemas/SnapshotFrame"}}
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Validated snapshot and reference are durable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Snapshot"}}}
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host","invalid_snapshot"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["project_not_found"]
+          },
+          "408": {
+            "description": "Request deadline expired.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["upload_timed_out"]
+          },
+          "413": {
+            "description": "Request, source, or finding response exceeds a fixed bound.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["snapshot_limit"]
+          },
+          "415": {
+            "description": "Content-Type is unsupported.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["snapshot_content_type"]
+          },
+          "429": {
+            "description": "Admission limit reached. Retry after 5 seconds.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "Retry-After": {"$ref":"#/components/headers/RetryAfter"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["upload_busy"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project}/snapshots/{snapshot}": {
+      "get": {
+        "operationId": "getSnapshot",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "project:read",
+        "parameters": [
+          {"$ref":"#/components/parameters/Project"},
+          {"$ref":"#/components/parameters/Snapshot"},
+          {"$ref":"#/components/parameters/Limit100"},
+          {"$ref":"#/components/parameters/Offset"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/SnapshotDetail"}}}
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host","invalid_page"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["project_not_found","snapshot_not_found"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      },
+      "head": {
+        "operationId": "getSnapshotHeaders",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "project:read",
+        "parameters": [
+          {"$ref":"#/components/parameters/Project"},
+          {"$ref":"#/components/parameters/Snapshot"},
+          {"$ref":"#/components/parameters/Limit100"},
+          {"$ref":"#/components/parameters/Offset"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_host","invalid_page"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["project_not_found","snapshot_not_found"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project}/runs": {
+      "get": {
+        "operationId": "listRuns",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:read",
+        "parameters": [
+          {"$ref":"#/components/parameters/Project"},
+          {"$ref":"#/components/parameters/Ref"},
+          {"$ref":"#/components/parameters/HistoryCursor"},
+          {"$ref":"#/components/parameters/Limit20"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/History"}}}
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host","invalid_run_history_query","invalid_cursor","invalid_git_ref"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["project_not_found"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      },
+      "post": {
+        "operationId": "startRun",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:start",
+        "parameters": [
+          {"$ref":"#/components/parameters/Project"},
+          {"$ref":"#/components/parameters/IdempotencyKey"}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Start"}}}
+        },
+        "responses": {
+          "202": {
+            "description": "Durably accepted run, or an identical prior acceptance.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "Location": {"$ref":"#/components/headers/Location"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Accepted"}}}
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": [
+              "invalid_host",
+              "invalid_idempotency_key",
+              "invalid_run_request",
+              "invalid_git_ref",
+              "invalid_run_profile"
+            ]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required","git_destination_denied"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["project_not_found","git_ref_not_found","snapshot_not_found"]
+          },
+          "408": {
+            "description": "Request deadline expired.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["run_body_timed_out"]
+          },
+          "409": {
+            "description": "Request conflicts with saved state.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["idempotency_conflict","finding_retention_mismatch"]
+          },
+          "413": {
+            "description": "Request, source, or finding response exceeds a fixed bound.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["git_source_limit","run_body_limit"]
+          },
+          "415": {
+            "description": "Content-Type is unsupported.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["run_content_type"]
+          },
+          "429": {
+            "description": "Admission limit reached. Retry after 5 seconds.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "Retry-After": {"$ref":"#/components/headers/RetryAfter"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["queue_full","storage_quota","git_acquisition_busy"]
+          },
+          "502": {
+            "description": "Registered Git source could not be fetched.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["git_fetch_failed"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          },
+          "504": {
+            "description": "Git deadline expired before an accepted run was saved.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["git_fetch_timeout"]
+          }
+        }
+      },
+      "head": {
+        "operationId": "listRunsHeaders",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:read",
+        "parameters": [
+          {"$ref":"#/components/parameters/Project"},
+          {"$ref":"#/components/parameters/Ref"},
+          {"$ref":"#/components/parameters/HistoryCursor"},
+          {"$ref":"#/components/parameters/Limit20"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_host","invalid_run_history_query","invalid_cursor","invalid_git_ref"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["project_not_found"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project}/runs/{run}": {
+      "get": {
+        "operationId": "getRun",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:read",
+        "parameters": [{"$ref":"#/components/parameters/Project"},{"$ref":"#/components/parameters/Run"}],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Run"}}}
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["project_not_found","run_not_found"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      },
+      "head": {
+        "operationId": "getRunHeaders",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:read",
+        "parameters": [{"$ref":"#/components/parameters/Project"},{"$ref":"#/components/parameters/Run"}],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_host"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["project_not_found","run_not_found"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project}/runs/{run}/report": {
+      "get": {
+        "operationId": "getReport",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:read",
+        "parameters": [{"$ref":"#/components/parameters/Project"},{"$ref":"#/components/parameters/Run"},{"name":"assessment","in":"query","schema":{"type":"string","pattern":"^[0-9a-f]{64}$"}}],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Report"}}}
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["project_not_found","run_not_found","assessment_not_found"]
+          },
+          "409": {
+            "description": "Request conflicts with saved state.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["result_not_ready"]
+          },
+          "429": {
+            "description": "Admission limit reached. Retry after 5 seconds.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "Retry-After": {"$ref":"#/components/headers/RetryAfter"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["results_busy"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      },
+      "head": {
+        "operationId": "getReportHeaders",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:read",
+        "parameters": [{"$ref":"#/components/parameters/Project"},{"$ref":"#/components/parameters/Run"},{"name":"assessment","in":"query","schema":{"type":"string","pattern":"^[0-9a-f]{64}$"}}],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_host","invalid_assessment_id"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["project_not_found","run_not_found","assessment_not_found"]
+          },
+          "409": {
+            "description": "Request conflicts with saved state.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["result_not_ready"]
+          },
+          "429": {
+            "description": "Admission limit reached. Retry after 5 seconds.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "Retry-After": {"$ref":"#/components/headers/RetryAfter"}
+            },
+            "x-error-codes": ["results_busy"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project}/runs/{run}/findings": {
+      "get": {
+        "operationId": "listFindings",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:read",
+        "parameters": [
+          {"name":"advisories","in":"query","schema":{"type":"boolean","default":false}},
+          {"$ref":"#/components/parameters/Project"},
+          {"$ref":"#/components/parameters/Run"},
+          {"$ref":"#/components/parameters/Limit20"},
+          {"$ref":"#/components/parameters/Cursor"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Finding page, limited to 64 KiB including MCP framing.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/FindingPage"}}}
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host","invalid_finding_page","invalid_limit","invalid_cursor"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["project_not_found","run_not_found"]
+          },
+          "409": {
+            "description": "Request conflicts with saved state.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["result_not_ready"]
+          },
+          "413": {
+            "description": "Request, source, or finding response exceeds a fixed bound.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["finding_response_too_large"]
+          },
+          "429": {
+            "description": "Admission limit reached. Retry after 5 seconds.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "Retry-After": {"$ref":"#/components/headers/RetryAfter"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["results_busy"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      },
+      "head": {
+        "operationId": "listFindingsHeaders",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:read",
+        "parameters": [
+          {"name":"advisories","in":"query","schema":{"type":"boolean","default":false}},
+          {"$ref":"#/components/parameters/Project"},
+          {"$ref":"#/components/parameters/Run"},
+          {"$ref":"#/components/parameters/Limit20"},
+          {"$ref":"#/components/parameters/Cursor"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Finding page, limited to 64 KiB including MCP framing.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_host","invalid_finding_page","invalid_limit","invalid_cursor"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["project_not_found","run_not_found"]
+          },
+          "409": {
+            "description": "Request conflicts with saved state.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["result_not_ready"]
+          },
+          "413": {
+            "description": "Request, source, or finding response exceeds a fixed bound.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["finding_response_too_large"]
+          },
+          "429": {
+            "description": "Admission limit reached. Retry after 5 seconds.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "Retry-After": {"$ref":"#/components/headers/RetryAfter"}
+            },
+            "x-error-codes": ["results_busy"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project}/runs/{run}/comparison": {
+      "get": {
+        "operationId": "compareRuns",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:read",
+        "parameters": [
+          {"$ref":"#/components/parameters/Project"},
+          {"$ref":"#/components/parameters/Run"},
+          {"name":"baseline","in":"query","required":false,"schema":{"type":"string","pattern":"^[0-9a-f]{32}$"}},
+          {"name":"assessment","in":"query","required":false,"schema":{"type":"string","pattern":"^[0-9a-f]{64}$"}},
+          {"name":"cursor","in":"query","required":false,"schema":{"type":"string","pattern":"^[0-9a-f]{32}$"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded comparison of two project-scoped observations.",
+            "headers": {"X-Request-Id":{"$ref":"#/components/headers/RequestId"},"Cache-Control":{"$ref":"#/components/headers/CacheControl"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Comparison"}}}
+          },
+          "400": {
+            "description": "Malformed comparison request.",
+            "headers": {"X-Request-Id":{"$ref":"#/components/headers/RequestId"},"Cache-Control":{"$ref":"#/components/headers/CacheControl"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host","invalid_comparison_query","invalid_comparison_offset","invalid_cursor","invalid_assessment_id"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Authorization scope denied.",
+            "headers": {"X-Request-Id":{"$ref":"#/components/headers/RequestId"},"Cache-Control":{"$ref":"#/components/headers/CacheControl"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Pair, assessment or baseline absent within project scope.",
+            "headers": {"X-Request-Id":{"$ref":"#/components/headers/RequestId"},"Cache-Control":{"$ref":"#/components/headers/CacheControl"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["project_not_found","run_not_found","assessment_not_found","baseline_unavailable"]
+          },
+          "409": {
+            "description": "One run has no terminal report.",
+            "headers": {"X-Request-Id":{"$ref":"#/components/headers/RequestId"},"Cache-Control":{"$ref":"#/components/headers/CacheControl"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["result_not_ready","comparison_evidence_unavailable"]
+          },
+          "413": {
+            "description": "Comparison exceeds the response limit.",
+            "headers": {"X-Request-Id":{"$ref":"#/components/headers/RequestId"},"Cache-Control":{"$ref":"#/components/headers/CacheControl"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["finding_response_too_large"]
+          },
+          "429": {
+            "description": "Concurrent report read limit.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "Retry-After": {"$ref":"#/components/headers/RetryAfter"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["results_busy"]
+          },
+          "503": {
+            "description": "Service or storage unavailable.",
+            "headers": {"X-Request-Id":{"$ref":"#/components/headers/RequestId"},"Cache-Control":{"$ref":"#/components/headers/CacheControl"}},
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      },
+      "head": {
+        "operationId": "compareRunHeaders",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:read",
+        "parameters": [
+          {"$ref":"#/components/parameters/Project"},
+          {"$ref":"#/components/parameters/Run"},
+          {"name":"baseline","in":"query","required":false,"schema":{"type":"string","pattern":"^[0-9a-f]{32}$"}},
+          {"name":"assessment","in":"query","required":false,"schema":{"type":"string","pattern":"^[0-9a-f]{64}$"}},
+          {"name":"cursor","in":"query","required":false,"schema":{"type":"string","pattern":"^[0-9a-f]{32}$"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded comparison of two project-scoped observations.",
+            "headers": {"X-Request-Id":{"$ref":"#/components/headers/RequestId"},"Cache-Control":{"$ref":"#/components/headers/CacheControl"}}
+          },
+          "400": {
+            "description": "Malformed comparison request.",
+            "headers": {"X-Request-Id":{"$ref":"#/components/headers/RequestId"},"Cache-Control":{"$ref":"#/components/headers/CacheControl"}},
+            "x-error-codes": ["invalid_host","invalid_comparison_query","invalid_comparison_offset","invalid_cursor","invalid_assessment_id"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Authorization scope denied.",
+            "headers": {"X-Request-Id":{"$ref":"#/components/headers/RequestId"},"Cache-Control":{"$ref":"#/components/headers/CacheControl"}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Pair, assessment or baseline absent within project scope.",
+            "headers": {"X-Request-Id":{"$ref":"#/components/headers/RequestId"},"Cache-Control":{"$ref":"#/components/headers/CacheControl"}},
+            "x-error-codes": ["project_not_found","run_not_found","assessment_not_found","baseline_unavailable"]
+          },
+          "409": {
+            "description": "One run has no terminal report.",
+            "headers": {"X-Request-Id":{"$ref":"#/components/headers/RequestId"},"Cache-Control":{"$ref":"#/components/headers/CacheControl"}},
+            "x-error-codes": ["result_not_ready","comparison_evidence_unavailable"]
+          },
+          "413": {
+            "description": "Comparison exceeds the response limit.",
+            "headers": {"X-Request-Id":{"$ref":"#/components/headers/RequestId"},"Cache-Control":{"$ref":"#/components/headers/CacheControl"}},
+            "x-error-codes": ["finding_response_too_large"]
+          },
+          "429": {
+            "description": "Concurrent report read limit.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "Retry-After": {"$ref":"#/components/headers/RetryAfter"}
+            },
+            "x-error-codes": ["results_busy"]
+          },
+          "503": {
+            "description": "Service or storage unavailable.",
+            "headers": {"X-Request-Id":{"$ref":"#/components/headers/RequestId"},"Cache-Control":{"$ref":"#/components/headers/CacheControl"}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project}/runs/{run}/findings/{finding}": {
+      "get": {
+        "operationId": "getFinding",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:read",
+        "parameters": [
+          {"$ref":"#/components/parameters/Project"},
+          {"$ref":"#/components/parameters/Run"},
+          {"$ref":"#/components/parameters/Finding"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Finding detail, limited to 64 KiB including MCP framing.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/FindingDetail"}}}
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["project_not_found","run_not_found","finding_not_found"]
+          },
+          "409": {
+            "description": "Request conflicts with saved state.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["result_not_ready"]
+          },
+          "413": {
+            "description": "Request, source, or finding response exceeds a fixed bound.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["finding_response_too_large"]
+          },
+          "429": {
+            "description": "Admission limit reached. Retry after 5 seconds.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "Retry-After": {"$ref":"#/components/headers/RetryAfter"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["results_busy"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      },
+      "head": {
+        "operationId": "getFindingHeaders",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:read",
+        "parameters": [
+          {"$ref":"#/components/parameters/Project"},
+          {"$ref":"#/components/parameters/Run"},
+          {"$ref":"#/components/parameters/Finding"}
+        ],
+        "responses": {
+          "200": {
+            "description": "Finding detail, limited to 64 KiB including MCP framing.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_host"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["project_not_found","run_not_found","finding_not_found"]
+          },
+          "409": {
+            "description": "Request conflicts with saved state.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["result_not_ready"]
+          },
+          "413": {
+            "description": "Request, source, or finding response exceeds a fixed bound.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["finding_response_too_large"]
+          },
+          "429": {
+            "description": "Admission limit reached. Retry after 5 seconds.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "Retry-After": {"$ref":"#/components/headers/RetryAfter"}
+            },
+            "x-error-codes": ["results_busy"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project}/runs/{run}/cancel": {
+      "post": {
+        "operationId": "cancelRun",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:cancel",
+        "parameters": [{"$ref":"#/components/parameters/Project"},{"$ref":"#/components/parameters/Run"}],
+        "responses": {
+          "200": {
+            "description": "A terminal or already cancelling run, or a cancelled queued run.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Run"}}}
+          },
+          "202": {
+            "description": "A running attempt accepted cancellation.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Run"}}}
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["project_not_found","run_not_found"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project}/refs/current": {
+      "get": {
+        "operationId": "getCurrent",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:read",
+        "parameters": [{"$ref":"#/components/parameters/Project"},{"$ref":"#/components/parameters/Ref"}],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Current"}}}
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_host","invalid_current_ref_query","invalid_git_ref"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["project_not_found"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      },
+      "head": {
+        "operationId": "getCurrentHeaders",
+        "security": [{"bearerAuth":[]}],
+        "x-knotfox-scope": "run:read",
+        "parameters": [{"$ref":"#/components/parameters/Project"},{"$ref":"#/components/parameters/Ref"}],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid Host.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_host","invalid_current_ref_query","invalid_git_ref"]
+          },
+          "401": {
+            "description": "Missing, invalid or revoked bearer.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"},
+              "WWW-Authenticate": {"$ref":"#/components/headers/Authenticate"}
+            },
+            "x-error-codes": ["invalid_token"]
+          },
+          "403": {
+            "description": "Origin, proxy or authorization scope denied.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["invalid_origin","proxy_required","scope_required"]
+          },
+          "404": {
+            "description": "Object absent or hidden by project scope.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["project_not_found"]
+          },
+          "503": {
+            "description": "Storage, required runtime, or service is temporarily unavailable.",
+            "headers": {
+              "X-Request-Id": {"$ref":"#/components/headers/RequestId"},
+              "Cache-Control": {"$ref":"#/components/headers/CacheControl"}
+            },
+            "x-error-codes": ["server_draining","storage_unavailable"]
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "An opaque, project-scoped token from the local owner CLI."
+      },
+      "githubWebhookSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Hub-Signature-256",
+        "description": "One required header containing sha256= followed by the lowercase hexadecimal HMAC-SHA256 of the exact request bytes, using the GitHub App webhook secret."
+      }
+    },
+    "headers": {
+      "RequestId": {
+        "description": "Opaque correlation ID for this request.",
+        "required": true,
+        "schema": {"type":"string","pattern":"^[0-9a-f]+$"}
+      },
+      "CacheControl": {
+        "description": "Responses must not be stored.",
+        "required": true,
+        "schema": {"const":"no-store"}
+      },
+      "Location": {
+        "description": "Relative URL of the durably accepted run.",
+        "required": true,
+        "schema": {"type":"string","format":"uri-reference"}
+      },
+      "RetryAfter": {
+        "description": "Seconds before repeating a capacity-limited request.",
+        "required": true,
+        "schema": {"const":5}
+      },
+      "Authenticate": {"description":"Bearer authentication is required.","schema":{"const":"Bearer"}}
+    },
+    "parameters": {
+      "Project": {
+        "name": "project",
+        "in": "path",
+        "required": true,
+        "schema": {"type":"string","pattern":"^[A-Za-z0-9_-]{1,64}$"}
+      },
+      "Snapshot": {
+        "name": "snapshot",
+        "in": "path",
+        "required": true,
+        "schema": {"type":"string","pattern":"^[0-9a-f]+$"}
+      },
+      "Run": {"name":"run","in":"path","required":true,"schema":{"type":"string","pattern":"^[0-9a-f]+$"}},
+      "Finding": {
+        "name": "finding",
+        "in": "path",
+        "required": true,
+        "schema": {"type":"string","pattern":"^[0-9a-f]+$"}
+      },
+      "Ref": {"name":"ref","in":"query","required":true,"schema":{"type":"string","pattern":"^refs/heads/.+$"}},
+      "Offset": {
+        "name": "offset",
+        "in": "query",
+        "required": false,
+        "schema": {"type":"integer","minimum":0,"maximum":5000,"default":0}
+      },
+      "Limit20": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {"type":"integer","minimum":1,"maximum":100,"default":20}
+      },
+      "Limit100": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {"type":"integer","minimum":1,"maximum":100,"default":100}
+      },
+      "HistoryCursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {"type":"string"},
+        "description": "Opaque run-history cursor scoped to the registered project and ref."
+      },
+      "Cursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {"type":"string"},
+        "description": "Opaque cursor scoped to the credential, project, and original listing. Repeat the original limit."
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {"type":"string","pattern":"^[!-~]{1,128}$"},
+        "description": "Unique per principal and project. A retry of the same request returns its original run ID."
+      }
+    },
+    "schemas": {
+      "CoverageReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["receipt_id", "report_digest", "status"],
+        "properties": {
+          "receipt_id": {"type":"string","pattern":"^[0-9a-f]{32}$"},
+          "report_digest": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+          "status": {"enum":["pending","expired","available","partial","invalid","source_mismatch","conflict"]},
+          "reason": {"type":"string","pattern":"^[a-z_]+$"},
+          "evidence_id": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+          "selection_revision": {"type":"integer","format":"int64","minimum":1},
+          "retained_evidence_id": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+          "resolved_at": {"type":"integer","format":"int64","description":"Unix seconds when the verified attempt settled."},
+          "attempt_measurement": {"type":"object","description":"Verified mapping diagnostics for an attempt with no usable denominator."}
+        },
+        "allOf": [
+          {"if":{"properties":{"status":{"enum":["expired","invalid","source_mismatch","conflict"]}}},"then":{"required":["reason"]}},
+          {"if":{"properties":{"status":{"enum":["available","partial"]}}},"then":{"required":["evidence_id","selection_revision","resolved_at"]}}
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "required": ["code","request_id"],
+        "properties": {"code":{"type":"string"},"request_id":{"type":"string","pattern":"^[0-9a-f]+$"}}
+      },
+      "Project": {
+        "type": "object",
+        "required": ["id","generation"],
+        "properties": {"id":{"type":"string"},"generation":{"type":"string","pattern":"^[0-9a-f]+$"}}
+      },
+      "Projects": {
+        "type": "object",
+        "required": ["projects"],
+        "properties": {"projects":{"type":"array","items":{"$ref":"#/components/schemas/Project"}}}
+      },
+      "ManifestEntry": {
+        "type": "object",
+        "required": [
+          "path",
+          "origin",
+          "reason",
+          "index_changed",
+          "worktree_changed",
+          "base_oid",
+          "index_oid",
+          "size",
+          "sha256"
+        ],
+        "properties": {
+          "path": {"anyOf":[{"type":"string"},{"type":"null"}]},
+          "origin": {"type":"string"},
+          "reason": {"anyOf":[{"type":"string"},{"type":"null"}]},
+          "index_changed": {"type":"boolean"},
+          "worktree_changed": {"anyOf":[{"type":"boolean"},{"type":"null"}]},
+          "base_oid": {"anyOf":[{"type":"string","pattern":"^[0-9a-f]+$"},{"type":"null"}]},
+          "index_oid": {"anyOf":[{"type":"string","pattern":"^[0-9a-f]+$"},{"type":"null"}]},
+          "size": {"anyOf":[{"type":"integer","minimum":0},{"type":"null"}]},
+          "sha256": {"anyOf":[{"type":"string","pattern":"^[0-9a-f]+$"},{"type":"null"}]},
+          "invalid_path_digest": {"type":"string","pattern":"^[0-9a-f]+$"}
+        }
+      },
+      "Scope": {
+        "type": "object",
+        "required": ["language","analyzed_files","analyzed_bytes","exclusions","manifest_version"],
+        "properties": {
+          "language": {"type":"string","enum":["python"]},
+          "analyzed_files": {"type":"integer","minimum":0},
+          "analyzed_bytes": {"type":"integer","minimum":0},
+          "exclusions": {"type":"object","additionalProperties":{"type":"integer","minimum":0}},
+          "manifest_version": {"const":1}
+        }
+      },
+      "Proof": {
+        "type": "object",
+        "required": ["registration","ref","sha","verified_scope","profile_digest"],
+        "properties": {
+          "registration": {"type":"string","pattern":"^[0-9a-f]+$"},
+          "ref": {"type":"string","pattern":"^refs/heads/.+$"},
+          "sha": {"type":"string","pattern":"^[0-9a-f]+$"},
+          "verified_scope": {"type":"string","pattern":"^[0-9a-f]+$"},
+          "profile_digest": {"type":"string","pattern":"^[0-9a-f]+$"}
+        }
+      },
+      "Snapshot": {
+        "type": "object",
+        "required": ["snapshot_id","snapshot_digest","base","dirty","scope","provenance"],
+        "properties": {
+          "snapshot_id": {"type":"string","pattern":"^[0-9a-f]+$"},
+          "snapshot_digest": {"type":"string","pattern":"^[0-9a-f]+$"},
+          "base": {"type":"string","pattern":"^[0-9a-f]+$"},
+          "dirty": {"type":"boolean"},
+          "scope": {"$ref":"#/components/schemas/Scope"},
+          "provenance": {
+            "type": "object",
+            "required": ["source","source_sha"],
+            "properties": {
+              "source": {"type":"string","enum":["uploaded_snapshot"]},
+              "source_sha": {"type":"string","enum":["claimed","verified_for_scope"]},
+              "git": {"$ref":"#/components/schemas/Proof"}
+            }
+          }
+        }
+      },
+      "SnapshotDetail": {
+        "allOf": [
+          {"$ref":"#/components/schemas/Snapshot"},
+          {
+            "type": "object",
+            "required": ["manifest","next_offset"],
+            "properties": {
+              "manifest": {"type":"array","items":{"$ref":"#/components/schemas/ManifestEntry"}},
+              "next_offset": {"anyOf":[{"type":"integer","minimum":0},{"type":"null"}]}
+            }
+          }
+        ]
+      },
+      "SnapshotFrame": {
+        "type": "string",
+        "format": "binary",
+        "description": "KFOXSN01 (8 ASCII bytes), a u32 big-endian UTF-8 JSON header length, a JSON manifest header, and each included regular file's exact bytes in manifest order. No compression, extra bytes, excluded files, directories, links, or deleted entries. The header carries version 1, base, dirty, snapshot_digest and Scope including manifest. Fixed caps are 8 MiB header, 5,000 paths, depth 64, 2 MiB per file and 64 MiB included content. Digests and exclusion policy are verified before publication."
+      },
+      "Start": {
+        "type": "object",
+        "required": ["source"],
+        "properties": {
+          "profile": {"type":"string","const":"python","default":"python"},
+          "expected_finding_retention": {
+            "type": ["object","null"],
+            "description": "Optional client precondition. Effective retention comes from the server owner. A mismatch rejects a new run with finding_retention_mismatch.",
+            "properties": {
+              "max_count": {"type":"integer","minimum":1,"maximum":2048,"default":2048},
+              "max_bytes": {"type":"integer","minimum":1,"maximum":4194304,"default":4194304}
+            },
+            "additionalProperties": false
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["kind","id"],
+                "properties": {"kind":{"const":"snapshot"},"id":{"type":"string","pattern":"^[0-9a-f]+$"},
+                  "ref_hint":{"type":["object","null"],"description":"Optional full working-tree ref and SHA. Only independently verified owner-authorized refs can supply comparison provenance.","required":["ref","head_sha"],"additionalProperties":false,"properties":{"ref":{"type":"string","pattern":"^refs/heads/.+$"},"head_sha":{"type":"string","pattern":"^([0-9a-f]{40}|[0-9a-f]{64})$"}}}},
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": ["kind","ref"],
+                "properties": {"kind":{"const":"git"},"ref":{"type":"string","pattern":"^refs/heads/.+$"}},
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Accepted": {
+        "type": "object",
+        "required": ["run_id"],
+        "properties": {"run_id":{"type":"string","pattern":"^[0-9a-f]+$"}}
+      },
+      "Git": {
+        "type": "object",
+        "required": ["ref","sha","generation","depth"],
+        "properties": {
+          "ref": {"type":"string","pattern":"^refs/heads/.+$"},
+          "sha": {"type":"string","pattern":"^[0-9a-f]+$"},
+          "generation": {"type":"integer","minimum":1},
+          "depth": {"type":"integer","minimum":1}
+        }
+      },
+      "Cache": {
+        "type": "object",
+        "required": ["status","reason","scan_key","components","reused_from"],
+        "properties": {
+          "status": {"type":"string","enum":["hit","miss"]},
+          "reason": {"type":"string"},
+          "scan_key": {"type":"string","pattern":"^[0-9a-f]+$"},
+          "components": {
+            "type": "object",
+            "required": [
+              "registration",
+              "snapshot",
+              "profile",
+              "tools",
+              "parsers_and_schema",
+              "data",
+              "installation"
+            ],
+            "properties": {
+              "registration": {"type":"string","pattern":"^[0-9a-f]+$"},
+              "snapshot": {"type":"string","pattern":"^[0-9a-f]+$"},
+              "profile": {"type":"string","pattern":"^[0-9a-f]+$"},
+              "tools": {"type":"string","pattern":"^[0-9a-f]+$"},
+              "parsers_and_schema": {"type":"string","pattern":"^[0-9a-f]+$"},
+              "data": {"type":"string"},
+              "installation": {"anyOf":[{"type":"string","pattern":"^[0-9a-f]+$"},{"type":"null"}]}
+            }
+          },
+          "reused_from": {"anyOf":[{"type":"string","pattern":"^[0-9a-f]+$"},{"type":"null"}]}
+        }
+      },
+      "Run": {
+        "type": "object",
+        "required": ["run_id","state","reason","snapshot_id","snapshot_digest","attempt"],
+        "properties": {
+          "run_id": {"type":"string","pattern":"^[0-9a-f]+$"},
+          "state": {"type":"string","enum":["queued","running","cancelling","completed","cancelled","failed"]},
+          "reason": {"anyOf":[{"type":"string"},{"type":"null"}]},
+          "snapshot_id": {"type":"string","pattern":"^[0-9a-f]+$"},
+          "snapshot_digest": {"type":"string","pattern":"^[0-9a-f]+$"},
+          "attempt": {"type":"integer","minimum":0},
+          "git": {"$ref":"#/components/schemas/Git"},
+          "cache": {"$ref":"#/components/schemas/Cache"}
+        }
+      },
+      "History": {
+        "type": "object",
+        "required": ["runs","next_cursor"],
+        "properties": {
+          "runs": {"type":"array","items":{"$ref":"#/components/schemas/Run"}},
+          "next_cursor": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        }
+      },
+      "Current": {
+        "type": "object",
+        "required": ["ref","generation","sha","current"],
+        "properties": {
+          "ref": {"type":"string","pattern":"^refs/heads/.+$"},
+          "generation": {"anyOf":[{"type":"integer","minimum":1},{"type":"null"}]},
+          "sha": {"anyOf":[{"type":"string","pattern":"^[0-9a-f]+$"},{"type":"null"}]},
+          "current": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": ["run_id","completeness","gate"],
+                "properties": {
+                  "run_id": {"type":"string","pattern":"^[0-9a-f]+$"},
+                  "completeness": {"type":"string"},
+                  "gate": {"type":"string","enum":["pass","fail","incomplete"]}
+                }
+              },
+              {"type":"null"}
+            ]
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {"status":{"type":"string","enum":["live","ready"]}}
+      },
+      "Finding": {
+        "type": "object",
+        "required": ["id","fingerprint","tool","rule","reason","severity","path","start","end"],
+        "properties": {
+          "id": {"type":"string","pattern":"^[0-9a-f]+$"},
+          "fingerprint": {"type":"string","pattern":"^[0-9a-f]+$"},
+          "fingerprint_version": {"type":"integer","minimum":1},
+          "tool": {"type":"string"},
+          "rule": {"type":"string"},
+          "reason": {"type":"string"},
+          "severity": {"type":"string"},
+          "raw_severity": {"anyOf":[{"type":"string"},{"type":"null"}]},
+          "severity_reason": {"type":"string"},
+          "path": {"type":"string"},
+          "start": {"type":"array","items":{"type":"integer","minimum":0},"minItems":2,"maxItems":2},
+          "end": {"type":"array","items":{"type":"integer","minimum":0},"minItems":2,"maxItems":2},
+          "related": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["path","start","end"],
+              "properties": {
+                "path": {"type":"string"},
+                "start": {"type":"array","items":{"type":"integer","minimum":0},"minItems":2,"maxItems":2},
+                "end": {"type":"array","items":{"type":"integer","minimum":0},"minItems":2,"maxItems":2}
+              }
+            }
+          },
+          "measurements": {"type":"object","additionalProperties":{"type":"integer","minimum":0}},
+          "provenance": {
+            "type": "object",
+            "required": ["version","parser_version"],
+            "properties": {"version":{"type":"string"},"parser_version":{"type":"string"}}
+          }
+        }
+      },
+      "Coverage": {
+        "type": "object",
+        "required": ["retained_count","observed_count","total_count","result_loss","result_loss_reason"],
+        "properties": {
+          "retained_count": {"type":"integer","minimum":0},
+          "observed_count": {"type":"integer","minimum":0},
+          "total_count": {"anyOf":[{"type":"integer","minimum":0},{"type":"null"}]},
+          "result_loss": {"type":"boolean"},
+          "confirmed_count": {"type":"integer","minimum":0},
+          "advisory_count": {"type":"integer","minimum":0},
+          "result_loss_reason": {"anyOf":[{"type":"string"},{"type":"null"}]}
+        }
+      },
+      "Comparison": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "rated_scope",
+          "key",
+          "version",
+          "baseline_run_id",
+          "head_run_id",
+          "totals",
+          "next_cursor",
+          "findings",
+          "metrics",
+          "reason",
+          "gate",
+          "new_issues",
+          "hard_reasons",
+          "maintainability_grade",
+          "assessment_id",
+          "used_baseline",
+          "provenance"
+        ],
+        "properties": {
+          "schema_version": {"const":1},
+          "rated_scope": {"type":"array","items":{"type":"string"}},
+          "key": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+          "version": {"type":"string"},
+          "baseline_run_id": {"type":"string","pattern":"^[0-9a-f]{32}$"},
+          "head_run_id": {"type":"string","pattern":"^[0-9a-f]{32}$"},
+          "totals": {
+            "type": "object",
+            "required": ["new","existing","resolved","baseline_only","unknown"],
+            "properties": {
+              "new": {"type":"integer","minimum":0},
+              "existing": {"type":"integer","minimum":0},
+              "resolved": {"type":"integer","minimum":0},
+              "baseline_only": {"type":"integer","minimum":0},
+              "unknown": {"type":"integer","minimum":0}
+            }
+          },
+          "next_cursor": {"anyOf":[{"type":"string","pattern":"^[0-9a-f]{32}$"},{"type":"null"}]},
+          "findings": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": ["status","tool","rule","category","confidence","path","baseline_id","head_id","reason"],
+              "properties": {
+                "status": {"enum":["new","existing","resolved","baseline_only","unknown"]},
+                "tool": {"type":"string"},
+                "rule": {"type":"string"},
+                "category": {"enum":["lint","unused","test","duplication","complexity","secret","dependency","iac"]},
+                "confidence": {"enum":["confirmed","advisory"]},
+                "path": {"type":"string"},
+                "baseline_id": {"type":["string","null"]},
+                "head_id": {"type":["string","null"]},
+                "reason": {"type":["string","null"]}
+              }
+            }
+          },
+          "metrics": {"type":"object"},
+          "reason": {"type":["string","null"]},
+          "gate": {
+            "type": "object",
+            "required": ["status","reason"],
+            "properties": {"status":{"enum":["pass","fail","incomplete"]},"reason":{"type":["string","null"]}}
+          },
+          "new_issues": {
+            "type": "object",
+            "required": ["status","reason"],
+            "properties": {"status":{"enum":["pass","fail","incomplete"]},"reason":{"type":["string","null"]}}
+          },
+          "hard_reasons": {"type":"array","items":{"type":"string"}},
+          "maintainability_grade": {"enum":["A","B","C","D","E",null]},
+          "assessment_id": {"anyOf":[{"type":"string","pattern":"^[0-9a-f]{64}$"},{"type":"null"}]},
+          "used_baseline": {
+            "type": "object",
+            "required": ["state"],
+            "properties": {
+              "state": {"enum":["absent","selected"]},
+              "selection": {"enum":["pending","incompatible","ready"]},
+              "run_id": {"type":"string","pattern":"^[0-9a-f]{32}$"},
+              "revision": {"type":"integer","minimum":1},
+              "recheck_run_id": {"type":"string","pattern":"^[0-9a-f]{32}$"},
+              "scan": {
+                "type": "object",
+                "required": ["digest","bytes"],
+                "properties": {"digest":{"type":"string","pattern":"^[0-9a-f]{64}$"},"bytes":{"type":"integer","minimum":0}}
+              }
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "required": ["baseline","head","common_sha"],
+            "properties": {"baseline":{"type":["object","null"]},"head":{"type":["object","null"]},"common_sha":{"type":["string","null"]}}
+          }
+        }
+      },
+      "Report": {
+        "allOf": [
+          {
+            "type": "object",
+            "required": [
+              "schema_version",
+              "run_id",
+              "workspace_id",
+              "source",
+              "mode",
+              "snapshot_digest",
+              "base",
+              "dirty",
+              "scope",
+              "config_digest",
+              "toolchain_digest",
+              "state",
+              "completeness",
+              "gate",
+              "reason",
+              "finding_count",
+              "findings",
+              "tools"
+            ],
+            "properties": {
+              "schema_version": {"type":"integer","minimum":1},
+              "run_id": {"type":"string","pattern":"^[0-9a-f]+$"},
+              "workspace_id": {"type":"string"},
+              "source": {"type":"string","enum":["registered_git","uploaded_snapshot"]},
+              "mode": {"const":"remote"},
+              "snapshot_digest": {"type":"string","pattern":"^[0-9a-f]+$"},
+              "base": {"type":"string","pattern":"^[0-9a-f]+$"},
+              "dirty": {"type":"boolean"},
+              "scope": {
+                "allOf": [
+                  {"$ref":"#/components/schemas/Scope"},
+                  {
+                    "type": "object",
+                    "required": ["manifest"],
+                    "properties": {
+                      "manifest": {"type":"array","items":{"$ref":"#/components/schemas/ManifestEntry"}}
+                    }
+                  }
+                ]
+              },
+              "config_digest": {"type":"string","pattern":"^[0-9a-f]+$"},
+              "toolchain_digest": {"type":"string","pattern":"^[0-9a-f]+$"},
+              "state": {"type":"string"},
+              "completeness": {"type":"string"},
+              "gate": {"type":"string","enum":["pass","fail","incomplete"]},
+              "reason": {"anyOf":[{"type":"string"},{"type":"null"}]},
+              "finding_count": {"type":"integer","minimum":0},
+              "assessment": {"type":"object","description":"Immutable assessment selected by the query ID or original run."},
+              "maintainability": {"type":"object","required":["grade","rated_scope"],"properties":{"grade":{"enum":["A","B","C","D","E",null]},"rated_scope":{"type":"array","items":{"type":"string"}}}},
+              "security": {"type":"object"},
+              "test_coverage": {"type":"object"},
+              "findings": {"type":"array","items":{"$ref":"#/components/schemas/Finding"}},
+              "tools": {"type":"array","items":{"type":"object","additionalProperties":true}}
+            }
+          },
+          {"$ref":"#/components/schemas/Coverage"}
+        ]
+      },
+      "FindingPage": {
+        "allOf": [
+          {
+            "type": "object",
+            "required": [
+              "schema_version",
+              "run_id",
+              "gate",
+              "completeness",
+              "finding_count",
+              "findings",
+              "next_cursor"
+            ],
+            "properties": {
+              "schema_version": {"type":"integer","minimum":1},
+              "run_id": {"type":"string","pattern":"^[0-9a-f]+$"},
+              "gate": {"type":"string","enum":["pass","fail","incomplete"]},
+              "completeness": {"type":"string"},
+              "finding_count": {"type":"integer","minimum":0},
+              "findings": {"type":"array","items":{"$ref":"#/components/schemas/Finding"}},
+              "next_cursor": {"anyOf":[{"type":"string","pattern":"^[0-9a-f]+$"},{"type":"null"}]}
+            }
+          },
+          {"$ref":"#/components/schemas/Coverage"}
+        ]
+      },
+      "FindingDetail": {
+        "allOf": [
+          {
+            "type": "object",
+            "required": [
+              "schema_version",
+              "run_id",
+              "gate",
+              "completeness",
+              "finding_count",
+              "finding",
+              "config_digest",
+              "toolchain_digest",
+              "evidence_unit",
+              "scope"
+            ],
+            "properties": {
+              "schema_version": {"type":"integer","minimum":1},
+              "run_id": {"type":"string","pattern":"^[0-9a-f]+$"},
+              "gate": {"type":"string","enum":["pass","fail","incomplete"]},
+              "completeness": {"type":"string"},
+              "finding_count": {"type":"integer","minimum":0},
+              "finding": {"$ref":"#/components/schemas/Finding"},
+              "config_digest": {"type":"string","pattern":"^[0-9a-f]+$"},
+              "toolchain_digest": {"type":"string","pattern":"^[0-9a-f]+$"},
+              "evidence_unit": {"anyOf":[{"type":"string"},{"type":"null"}]},
+              "scope": {
+                "type": "object",
+                "required": ["language","analyzed_files","analyzed_bytes"],
+                "properties": {
+                  "language": {"type":"string"},
+                  "analyzed_files": {"type":"integer","minimum":0},
+                  "analyzed_bytes": {"type":"integer","minimum":0}
+                }
+              }
+            }
+          },
+          {"$ref":"#/components/schemas/Coverage"}
+        ]
+      }
+    }
+  },
+  "x-knotfox-mcp": {
+    "path": "/mcp",
+    "transport": "Streamable HTTP",
+    "authentication": "Project bearer token checked on every request.",
+    "legacy": {
+      "revision": "2025-11-25",
+      "methods": ["POST","GET","DELETE"],
+      "description": "Legacy session ownership is bound to the initial issuing token, principal and project. IDs expire after 15 minutes. Session closure and token revocation stop streams. A new session can read the persisted job by ID.",
+      "max_sessions": 64
+    },
+    "stateless": {
+      "revision": "2026-07-28",
+      "methods": ["POST"],
+      "description": "Discover lifecycle with per-request version metadata, without session IDs."
+    },
+    "max_request_bytes": 65536
+  },
+  "x-knotfox-default-limits": {
+    "upload": {
+      "global": 4,
+      "per_project": 2,
+      "total_seconds": 30,
+      "idle_seconds": 5,
+      "manifest_bytes": 8388608,
+      "included_bytes": 67108864,
+      "file_bytes": 2097152,
+      "paths": 5000,
+      "depth": 64
+    },
+    "git": {
+      "global": 2,
+      "per_project": 1,
+      "total_seconds": 60,
+      "depth": 32,
+      "staging_bytes": 201326592,
+      "pack_bytes": 134217728,
+      "objects": 50000,
+      "output_bytes": 8388608
+    },
+    "storage": {
+      "global_bytes": 4294967296,
+      "project_bytes": 1073741824,
+      "free_reserve_bytes": 268435456,
+      "report_bytes": 67108864
+    },
+    "queue": {
+      "global": 32,
+      "per_project": 8,
+      "workers_global": 2,
+      "workers_per_project": 1,
+      "heartbeat_seconds": 5,
+      "lease_seconds": 30,
+      "max_attempts": 3,
+      "attempt_timeout_seconds": 120
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% import "base.html" as ui %}
+
+{% block main %}
+<p class="metadata"><a href="/owner/projects">Проекты</a> / <a href="{{ analysis }}">Анализ запуска</a></p>
+<h1>Находки</h1>
+<div class="owner-flow">
+    <div class="run-identities metadata findings-identities">
+        {{ ui::identifier("SHA", sha) }}
+        {{ ui::identifier("Запуск", run) }}
+        {{ ui::identifier("Оценка", assessment) }}
+    </div>
+    <form class="owner-card" method="get" action="{{ path }}" aria-labelledby="findings-filters">
+        <h2 id="findings-filters">Фильтры</h2>
+        <div class="findings-filters">
+            <label for="priority">Приоритет</label>
+            <select id="priority" name="priority">{% for option in priority %}
+                <option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>
+            {% endfor %}</select>
+            <label for="finding-type">Тип</label>
+            <select id="finding-type" name="type">{% for option in categories %}
+                <option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>
+            {% endfor %}</select>
+            <label for="component">Компонент</label>
+            <select id="component" name="component">{% for option in components %}
+                <option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>
+            {% endfor %}</select>
+            <label for="comparison">Сравнение с baseline</label>
+            <select id="comparison" name="comparison">{% for option in comparisons %}
+                <option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>
+            {% endfor %}</select>
+        </div>
+        {% if let Some(detail) = detail %}
+        <input type="hidden" name="side" value="{{ detail.side.id() }}">
+        <input type="hidden" name="finding" value="{{ detail.id }}">
+        {% endif %}
+        <p class="findings-filter-actions"><button type="submit" class="primary">Применить фильтры</button> <a href="{{ reset }}">Сбросить фильтры</a></p>
+    </form>
+    <div class="findings-layout{% if detail.is_some() %} findings-split{% endif %}">
+        <section class="owner-card" aria-labelledby="findings-list">
+            <h2 id="findings-list" tabindex="-1">Список находок</h2>
+            {% if detail.is_some() %}<a class="action-link" href="#finding-detail">К открытой находке</a>{% endif %}
+            {% if let Some(notice) = baseline_notice %}<p>{{ notice }}</p>{% endif %}
+            {% if let Some(retry) = comparison_retry %}<a href="{{ retry }}">Повторить сравнение</a>{% endif %}
+            {% if cursor_invalid %}
+            <p>Позиция в списке недоступна. <a href="{{ first }}">К первой странице</a></p>
+            {% else %}
+            <p>В выборке {{ count }}. В текущем снимке сохранено {{ retained }} из {% if let Some(total) = total %}{{ total }}{% else %}{{ observed }} наблюдавшихся, полный итог неизвестен{% endif %}.</p>
+            {% if let Some(loss) = loss_reason %}<p>Доступна только часть результатов. <code>{{ loss }}</code></p>{% endif %}
+            {% if let Some(coverage) = baseline_coverage %}
+            <p>В baseline сохранено {{ coverage.retained_count }} из {% if let Some(total) = coverage.total_count %}{{ total }}{% else %}{{ coverage.observed_count }} наблюдавшихся, полный итог неизвестен{% endif %}.
+                {% if let Some(loss) = coverage.result_loss_reason %}<code>{{ loss }}</code>{% endif %}</p>
+            {% endif %}
+            {% if let Some(message) = empty_message %}<p>{{ message }}</p>{% endif %}
+            {% if !rows.is_empty() %}
+            <ul class="findings-rows">
+                {% for view in rows %}
+                <li data-finding="{{ view.row.finding.id }}" data-side="{{ view.row.side.id() }}">
+                    <a href="{{ view.url }}">{{ view.category }} · <bdi>{{ view.row.finding.rule }}</bdi></a>
+                    <p><bdi><code>{{ view.row.finding.path }}:{{ view.row.finding.start[0] }}:{{ view.row.finding.start[1] }}</code></bdi> · <bdi>{{ view.component }}</bdi></p>
+                    <p>{{ view.severity }}{% if view.row.blocking %} · Блокирующая{% endif %}{% if view.advisory %} · Эвристическая подсказка{% endif %}
+                        {% if let Some(status) = view.status %} · {{ status }}{% endif %}
+                        {% if view.row.side.id() == "baseline" %} · {{ view.row.side.label() }}{% endif %}</p>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% if previous.is_some() || next.is_some() %}
+            <nav aria-label="Страницы находок" class="branch-line">
+                {% if let Some(link) = previous %}<a href="{{ link }}">Предыдущая страница</a>{% endif %}
+                {% if let Some(link) = next %}<a href="{{ link }}">Следующая страница</a>{% endif %}
+            </nav>
+            {% endif %}
+            {% endif %}
+        </section>
+        {% if let Some(detail) = detail %}
+        <section class="owner-card finding-panel" aria-labelledby="finding-detail">
+            {% if let Some(view) = detail.view %}
+            <h2 id="finding-detail" tabindex="-1">{{ view.category }} · <bdi>{{ view.row.finding.rule }}</bdi></h2>
+            <a id="finding-close" class="action-link" href="{{ detail.close }}">Закрыть детали</a>
+            {% if detail.hidden %}<p>Скрыта текущими фильтрами</p>{% endif %}
+            {% if let Some(jump) = detail.jump %}
+            <p>Находка на другой странице. <a href="{{ jump }}">Показать в списке</a></p>
+            {% endif %}
+            <p class="metadata">{{ view.row.side.label() }}{% if let Some(status) = view.status %} · {{ status }}{% endif %}</p>
+            <p><bdi><code>{{ view.row.finding.path }}:{{ view.row.finding.start[0] }}:{{ view.row.finding.start[1] }}–{{ view.row.finding.end[0] }}:{{ view.row.finding.end[1] }}</code></bdi></p>
+            {% if let Some(row) = detail.paired %}
+            <p>{{ row.side.label() }} · <bdi><code>{{ row.finding.path }}:{{ row.finding.start[0] }}:{{ row.finding.start[1] }}–{{ row.finding.end[0] }}:{{ row.finding.end[1] }}</code></bdi></p>
+            {% endif %}
+            {% if view.secret %}
+            <p>Правило обнаружило секрет. Значение скрыто.</p>
+            {% else %}
+            <p><bdi>{{ view.row.finding.reason }}</bdi></p>
+            {% endif %}
+            {% if let Some(reason) = detail.reason %}<p>{{ reason }}</p>{% endif %}
+            <dl class="owner-checks">
+                <div><dt>Компонент</dt><dd><bdi>{{ view.component }}</bdi></dd></div>
+                <div><dt>Инструмент</dt><dd><bdi>{{ view.row.finding.tool }}</bdi></dd></div>
+                <div><dt>Правило</dt><dd><bdi><code>{{ view.row.finding.rule }}</code></bdi></dd></div>
+                <div><dt>Приоритет</dt><dd>{{ view.severity }}{% if view.row.blocking %} · Блокирующая{% endif %}</dd></div>
+                <div><dt>Уверенность</dt><dd>{% if view.advisory %}Эвристическая подсказка{% else %}Подтверждённая{% endif %}</dd></div>
+                {% if !view.secret %}
+                {% if !view.row.finding.severity_reason.is_empty() %}
+                <div><dt>Основание приоритета</dt><dd><bdi>{{ view.row.finding.severity_reason }}</bdi></dd></div>
+                {% endif %}
+                {% for (label, value) in view.row.finding.measurements %}
+                <div><dt><bdi>{{ label }}</bdi></dt><dd>{{ value }}</dd></div>
+                {% endfor %}
+                {% if let Some(unit) = detail.unit %}<div><dt>Единица измерения</dt><dd><bdi>{{ unit }}</bdi></dd></div>{% endif %}
+                {% if let Some(dependency) = view.row.finding.dependency %}
+                <div><dt>Зависимость</dt><dd><bdi>{{ dependency.name }} · {{ dependency.installed_version }}</bdi>{% if let Some(version) = dependency.fixed_version %} · исправлено в <bdi>{{ version }}</bdi>{% endif %}</dd></div>
+                {% endif %}
+                {% endif %}
+            </dl>
+            {% if !view.secret && !view.row.finding.related.is_empty() %}
+            <h3>Связанные места</h3>
+            <ul>
+                {% for location in view.row.finding.related %}
+                <li><bdi><code>{{ location.path }}:{{ location.start[0] }}:{{ location.start[1] }}–{{ location.end[0] }}:{{ location.end[1] }}</code></bdi></li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            <details>
+                <summary>Происхождение находки</summary>
+                <dl class="owner-checks">
+                    {% if let Some(report) = detail.snapshot %}
+                    <div><dt>SHA</dt><dd><bdi><code>{{ report.base }}</code></bdi></dd></div>
+                    <div><dt>Запуск</dt><dd><bdi><code>{{ report.run_id }}</code></bdi></dd></div>
+                    <div><dt>Снимок</dt><dd><bdi><code>{{ report.snapshot_digest }}</code></bdi></dd></div>
+                    <div><dt>Toolchain</dt><dd><bdi><code>{{ report.toolchain_digest }}</code></bdi></dd></div>
+                    {% endif %}
+                    {% if let Some(origin) = view.row.finding.provenance %}
+                    <div><dt>Версия инструмента</dt><dd><bdi>{{ origin.version }}</bdi></dd></div>
+                    <div><dt>Версия парсера</dt><dd><bdi>{{ origin.parser_version }}</bdi></dd></div>
+                    {% else %}
+                    <div><dt>Версии</dt><dd>Метаданные отсутствуют в отчёте</dd></div>
+                    {% endif %}
+                </dl>
+            </details>
+            {% else %}
+            <h2 id="finding-detail" tabindex="-1">Детали находки недоступны в сохранённом отчёте</h2>
+            <a id="finding-close" class="action-link" href="{{ detail.close }}">К списку находок</a>
+            {% endif %}
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{
+  "tool": "jscpd",
+  "version": "5.4.3",
+  "target": "x86_64-unknown-linux-gnu",
+  "release": "https://github.com/kucherenko/jscpd/releases/tag/v5.4.3",
+  "archive": {
+    "file": "jscpd-linux-x64-gnu.tar.gz",
+    "url": "https://github.com/kucherenko/jscpd/releases/download/v5.4.3/jscpd-linux-x64-gnu.tar.gz",
+    "sha256": "a19d719331b21a047a7537f982566dabcf6d6e5f51581c3b80d9c420979cc92c"
+  },
+  "binary_sha256": "8fb77187f871c40563389f69dc3c957c35756db69dcd5640ebe445b88d0f53be",
+  "license": "MIT",
+  "notices": {"LICENSE": "5e6e0182b05c6b9a1d2a120dc788717267b30e4aa1c52658912ce99418a33ce7"},
+  "adapter_source": {
+    "commit": "b82d84186389590fed0813d005391f3b8147dcfa",
+    "file": "jscpd-source.tar.gz",
+    "url": "https://codeload.github.com/kucherenko/jscpd/tar.gz/b82d84186389590fed0813d005391f3b8147dcfa",
+    "sha256": "6d16e30a0e5380cd10bdee1a57d4b6dd1a99db8570ad103a5d07d8eb2c008565",
+    "cargo_lock_sha256": "f56e1c93dadbcd829b5efcbee399429f9075f8d13a24c16c74603b48472bc607"
+  },
+  "rust": {
+    "version": "1.100.0",
+    "release": "https://static.rust-lang.org/dist/channel-rust-1.100.0.toml",
+    "archive_base": "https://static.rust-lang.org/dist/2026-11-12/",
+    "archives": {
+      "rustc-1.100.0-x86_64-unknown-linux-gnu.tar.xz": "f1d0b1dec81dab6f523cd098507763487b0d4bd7fd2c87582f154128719be03b",
+      "cargo-1.100.0-x86_64-unknown-linux-gnu.tar.xz": "7e29ce07d7c6e92d1826870575ba27d57fff6cb3e754aa57d99099cb88fab35d",
+      "rust-std-1.100.0-x86_64-unknown-linux-gnu.tar.xz": "4591b6486594ded52ecd6135db95bf9355bbd3ca7a380888b141528bbcf9a5d4"
+    }
+  },
+  "config": {
+    "kind": ["exact"],
+    "mode": "weak",
+    "format": ["python", "javascript", "typescript", "go", "rust", "c", "cpp"],
+    "minTokens": 8,
+    "minLines": 6,
+    "maxLines": 5000,
+    "maxSize": "1mb",
+    "noGitignore": true,
+    "failOnEmpty": true,
+    "reporters": ["json"]
+  },
+  "argv": ["jscpd", "--config", "<trusted-config>", "--kind", "exact", "--no-gitignore", "--fail-on-empty", "--no-colors", "--absolute", "--output", "<scratch-output>", "<manifest-paths>"],
+  "coverage": {
+    "unit": "jscpd-5.4.3-weak-detection-token-lines-v1",
+    "definition": "Each path and 1-based physical line spanned by at least one weak-mode detection token in a prepared plain source. Both sides of each exact pair contribute E members. A rejected file leaves its required scope incomplete.",
+    "limits": "No embedded sources, renames, near-miss or semantic models. Explicit .py/.js/.ts/.go/.rs/.c/.cpp inputs only. Python and JS/TS syntax is preflighted. Go, Rust and C/C++ only exercise format coverage."
+  },
+  "output": {
+    "format": "JSON report plus Cpd API line interop",
+    "safe_fields": ["firstFile", "secondFile", "kind", "format", "tokens", "statistics counts", "manifest", "eligible", "duplicated"],
+    "exit": {"0": "CLI completed; pair count and coverage determine finding/clean/incomplete", "1": "empty or error; inspect bounded controls and scope", "other": "tool-error"}
+  }
+}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% import "base.html" as ui %}
+{% import "grade.html" as grade %}
+
+{% block main %}
+<p class="metadata"><a href="/owner/projects">Проекты</a> / <a href="{{ overview }}">{{ project }}</a></p>
+<h1>Анализ</h1>
+<div class="owner-flow">
+    <div class="branch-line">
+        <p>{{ source }} · {% if let Some(reference) = reference %}<code>{{ reference }}</code>{% else %}Ветка не подтверждена{% endif %}</p>
+        {% if let Some(history) = history %}<a href="{{ history }}">История этой ветки</a>{% endif %}
+        <a href="{{ findings }}">Находки этого запуска</a>
+    </div>
+    <section class="owner-card" aria-labelledby="assessment-heading">
+        <h2 id="assessment-heading" data-gate="{{ metrics.gate_state }}">{{ metrics.gate }}</h2>
+        <div class="run-identities metadata">
+            {{ ui::identifier("SHA", sha) }}
+            {{ ui::identifier("Запуск", run) }}
+            <span>Версия оценки · <bdi><code>{{ assessment|truncate(8) }}</code></bdi></span>
+            <span>{{ admitted_at }}</span>
+        </div>
+        <dl class="result-details">
+            <div><dt>Сопровождаемость</dt><dd>
+                {% if let Some(letter) = metrics.rating %}
+                {{ grade::sign(letter) }}
+                {% endif %}
+                {{ metrics.scope }}
+            </dd></div>
+            <div><dt>Дублирование</dt><dd>{{ metrics.duplication }} · {{ metrics.duplication_scope }}</dd></div>
+            <div><dt>Проверки</dt><dd>{{ metrics.completeness }}</dd></div>
+        </dl>
+    </section>
+    {{ coverage|safe }}
+    <section class="owner-card" aria-labelledby="decision-heading">
+        <h2 id="decision-heading">Причина решения</h2>
+        <p>{{ reason }}{% if let Some(code) = code %} <code>{{ code }}</code>{% endif %}</p>
+        <h3>Сравнение с baseline · {{ new_status }}</h3>
+        <p>{{ new_reason }}{% if let Some(code) = new_code %} <code>{{ code }}</code>{% endif %}</p>
+        {% if let Some(baseline) = baseline %}
+        <p>{{ baseline }}</p>
+        {% else %}
+        <a href="{{ baseline_settings }}">Настроить baseline</a>
+        {% endif %}
+        {% if !blocking.is_empty() %}
+        <h3>Блокирующие находки</h3>
+        <ul class="project-list">
+            {% for finding in blocking %}
+            <li><a class="action-link" href="{{ finding.href }}">{{ finding.label }}</a>
+                <bdi><code>{{ finding.path }}{% if let Some(line) = finding.line %}:{{ line }}{% endif %}</code></bdi></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if blocker_count > 0 %}
+        <a class="action-link" href="{{ blocking_list }}">Все блокирующие ({{ blocker_count }})</a>
+        {% endif %}
+        {% if has_missing_blockers %}
+        <p>Часть деталей недоступна в сохранённых отчётах. Здесь доступно ссылок: {{ blocking.len() }}.</p>
+        {% endif %}
+        {% if let Some(loss) = finding_loss_reason %}
+        <p>Доступна только часть результатов. <code>{{ loss }}</code></p>
+        {% endif %}
+    </section>
+    <section class="owner-card" aria-labelledby="checks-heading">
+        <h2 id="checks-heading">Проверки</h2>
+        {% if tools.is_empty() %}
+        <p>Отдельные статусы анализаторов отсутствуют в сохранённом отчёте.</p>
+        {% else %}
+        <dl class="owner-checks">
+            {% for tool in tools %}
+            <div><dt>{{ tool.name }}</dt><dd>{{ tool.status }}{% if let Some(reason) = tool.reason %} · <code>{{ reason }}</code>{% endif %}</dd></div>
+            {% endfor %}
+        </dl>
+        {% endif %}
+        {% if !exclusions.is_empty() %}
+        <h3>Исключения из структурной оценки</h3>
+        <dl class="owner-checks">
+            {% for (path, reason) in exclusions %}
+            <div><dt><code>{{ path }}</code></dt><dd>{{ reason }}</dd></div>
+            {% endfor %}
+        </dl>
+        {% endif %}
+    </section>
+    <details class="owner-card">
+        <summary>Происхождение и версии</summary>
+        <dl class="result-details">
+            <div><dt>Снимок</dt><dd><code>{{ snapshot }}</code></dd></div>
+            <div><dt>Версия оценки</dt><dd><bdi><code>{{ assessment }}</code></bdi></dd></div>
+            <div><dt>Поколение ветки</dt><dd>{% if let Some(generation) = git_generation %}{{ generation }}{% else %}Не подтверждено{% endif %}</dd></div>
+            <div><dt>Политика оценки</dt><dd>{% if let Some(policy) = policy %}<code>{{ policy }}</code>{% else %}Метаданные отсутствуют в отчёте{% endif %}</dd></div>
+            <div><dt>Политика анализа</dt><dd>{% if let Some(policy) = scan_policy %}<code>{{ policy }}</code>{% else %}Метаданные отсутствуют в отчёте{% endif %}</dd></div>
+            <div><dt>Версии оценки</dt><dd>{{ assessment_versions }}</dd></div>
+            {% if let Some(method) = metrics.duplication_method %}
+            <div><dt>Единица и методика дублирования</dt><dd><bdi><code>{{ method }}</code></bdi></dd></div>
+            {% endif %}
+            <div><dt>Toolchain</dt><dd><code>{{ toolchain }}</code></dd></div>
+        </dl>
+        {% if !tools.is_empty() %}
+        <dl class="owner-checks">
+            {% for tool in tools %}
+            <div><dt>{{ tool.name }}</dt><dd>{{ tool.version }} · {{ tool.parser }}
+                {% for (label, value) in tool.data %}
+                    <br><code>{{ label }}</code> · {{ value }}
+                {% endfor %}</dd></div>
+            {% endfor %}
+        </dl>
+        {% endif %}
+    </details>
+    <a href="{{ overview }}">Вернуться к обзору</a>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "platform": "linux-x86_64",
+  "phase01_pins": {
+    "fixtures/baseline.json": "c8a736d5f81a6fde0236342553143d5fadecc90f6ac31d5a5569468d04c66fa0",
+    "fixtures/security.json": "e4291fbc295b4a647a53fec648379b9c089af79746be7b8d52c30cb30ab73c98",
+    "tools/ruff.json": "b310dfe0a017643ee1d84b044f821335ed7b919c7a68565bdbc5bb54ed5b3d02",
+    "tools/clones.json": "3c56660554442752f4317345bf9c9090f0771524d36b9dfecce5ce85d4378a9e",
+    "tools/functions.json": "b78409f35f0f09c6388432b1420bd2687161ff19346dd7ecfb53ccdb2c632c16",
+    "tools/package.json": "d499b65a0d0d653a4748f578e2b79041203370910179e3a70dd34bee7da06a7b",
+    "tools/package-lock.json": "1e8ae6cbfb4d95d813495de4bb07cf8d2f090c13a71207df3f334db940e0089e"
+  },
+  "node": {
+    "version": "26.13.1",
+    "asset_url": "https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64.tar.xz",
+    "checksum_source": "https://nodejs.org/dist/v26.13.1/SHASUMS256.txt",
+    "asset_sha256": "5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864",
+    "binary_sha256": "d931c649850ffa7155b8ceffb400dc916ef325866e509cc52ae36e33e8fbb9a9",
+    "license_sha256": "8e603aa87c70d36e497004f0dec63111511cb61b7d65ace12e10ea791599286c",
+    "license": "MIT with bundled third-party notices"
+  },
+  "npm": {
+    "version": "12.2.3",
+    "asset_url": "https://registry.npmjs.org/npm/-/npm-12.2.3.tgz",
+    "checksum_source": "https://registry.npmjs.org/npm/12.2.3",
+    "asset_sha256": "fa0711dd513fa1386bbad3962a292cb813461cb57dedf07d6eb7efe76dffe897",
+    "integrity": "sha512-ovmNRRe76Jvcp1E6iOePQ6H9Zr4XMOrqgfaeGNhtRvP3XSl2Lo/a9C1N5/jRlLLrsqCem/omgGdZHpZ5a6yn1Q==",
+    "license": "Artistic-2.0",
+    "use": "Acquisition only, never part of the analysis runtime."
+  },
+  "javascript": {
+    "tree_sha256": "6f8d4f974128ce092f3497c8cf66837328c82e23c09fd33369cb288bcc33a9f4",
+    "eslint": "10.15.0",
+    "typescript": "6.0.3",
+    "@typescript-eslint/parser": "8.73.0",
+    "@typescript-eslint/eslint-plugin": "8.73.0"
+  },
+  "javascript_notices": {
+    "Apache-2.0.txt": {
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "natural-compare-MIT.txt": {
+      "url": "https://lauri.rooden.ee/mit-license.txt",
+      "sha256": "353fe762ba595bf1ffe786acf0f5984bb164205901d74f258af195fc8228c67d"
+    }
+  },
+  "security_data": {
+    "signature_status": "not_verified",
+    "freshness_policy": {
+      "version": "phase04-fixture-v1",
+      "db_max_age_seconds": 172800,
+      "checks_max_age_seconds": 7776000
+    },
+    "distribution": "Owner-acquired offline data. Excluded from default images and release staging."
+  }
+}

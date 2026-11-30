@@ -1,0 +1,63 @@
+{
+  "tool": "Lizard",
+  "version": "1.26.0",
+  "target": "linux-x86_64 Python 3.14",
+  "release": "https://github.com/terryyin/lizard/releases/tag/1.26.0",
+  "wheelhouse": [
+    {
+      "package": "lizard",
+      "version": "1.26.0",
+      "license": "MIT AND Apache-2.0",
+      "file": "lizard-1.26.0-py2.py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/4a/8d/5cf599992f0c93988347f7b177d0e8dc5c9b03a61e8a35749ba81d2c83c5/lizard-1.26.0-py2.py3-none-any.whl",
+      "sha256": "c4eae51e93de48df7d5316d7dc79d7f5936521f1efc996a798c03ea861c78bd0",
+      "materials": {
+        "lizard-1.26.0.dist-info/licenses/LICENSE.txt": "d39663810f02975743f69d01856f93c7391ce6b842a20189544b9fd464f663f3",
+        "lizard.py": "db078a5781645095ccaea6fa70fc6e051c02cf157b85b200c577cdbef4a16992"
+      }
+    },
+    {
+      "package": "pygments",
+      "version": "2.21.0",
+      "license": "BSD-2-Clause",
+      "file": "pygments-2.21.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl",
+      "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "materials": {
+        "pygments-2.21.0.dist-info/licenses/AUTHORS": "71a83872ad82f57be692cf827e048e2cd51d45169cfa1ea3f28706d97a872c0f",
+        "pygments-2.21.0.dist-info/licenses/LICENSE": "a9d66f1d526df02e29dce73436d34e56e8632f46c275bbdffc70569e882f9f17"
+      }
+    },
+    {
+      "package": "pathspec",
+      "version": "1.1.1",
+      "license": "MPL-2.0",
+      "file": "pathspec-1.1.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/f1/d9/7fb5aa316bc299258e68c73ba3bddbc499654a07f151cba08f6153988714/pathspec-1.1.1-py3-none-any.whl",
+      "sha256": "a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189",
+      "materials": {
+        "pathspec-1.1.1.dist-info/licenses/LICENSE": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"
+      }
+    }
+  ],
+  "extra_notice": {
+    "file": "Apache-2.0.txt",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "argv": {
+    "csv": ["python3", "-I", "-B", "-c", "<trusted Lizard CLI launcher>", "<three verified wheels>", "--csv", "--", "<manifest-paths>"],
+    "xml": ["python3", "-I", "-B", "-c", "<trusted Lizard CLI launcher>", "<three verified wheels>", "--xml", "--", "<manifest-paths>"]
+  },
+  "launch_boundary": "The launcher pins argv[0] to lizard.py in the verified wheel. The source directory is excluded from Python sys.path.",
+  "output": {
+    "format": "CSV (positional fields) and cppncss-style XML",
+    "csv_fields": ["NLOC", "CCN", "token_count", "parameter_count", "span_length", "location", "path", "name", "signature", "start", "end"],
+    "exit": {"0": "analysis reported; positive, clean and incomplete distinguished after scope validation", "nonzero": "tool-error"}
+  },
+  "coverage": {
+    "unit": "lizard-1.26.0-unique-function-line-owner-v1",
+    "definition": "Union of physical lines credited to emitted functions by the pinned builder. Assign shared lines to the innermost containing event source using start/end and creation order. Effective NLOC is each function's assigned cardinality. File-scope lines are excluded from F.",
+    "limits": "Rated grammar candidates Python, plain JavaScript and TypeScript; Go, Rust and C/C++ format smoke tests only. A syntax failure, missing file, unverified adapter/result or no measured function scope for the snapshot withholds full F."
+  }
+}

@@ -1,0 +1,89 @@
+{% macro version_fields() %}
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="generation" value="{{ saved.project_generation }}">
+<input type="hidden" name="revision" value="{{ saved.settings_revision }}">
+{% endmacro %}
+<section class="owner-card outlined github-card" id="github" aria-labelledby="github-title">
+<h2 id="github-title">GitHub</h2>
+{% if let Some(binding) = saved.binding %}
+<h3 class="github-repository"><bdi>{{ binding.full_name }}</bdi></h3>
+<p class="github-meta"><span>Установка #{{ binding.installation_id }} · <bdi>{{ owner }}</bdi></span><span>Основная ветка · <bdi>{{ branch }}</bdi></span></p>
+<p class="github-access{% if access.is_empty() %} github-verified{% endif %}">{% if access.is_empty() %}Доступ подтверждён · {{ verified }}{% else %}{{ access }}{% endif %}</p>
+<div class="github-actions">
+{% if configured %}<a class="action-link github-outline" href="{{ target }}">Сменить привязку GitHub</a>{% endif %}
+{% if configured && !access.is_empty() %}<a class="action-link github-outline" href="{{ target }}?installation_id={{ binding.installation_id }}&amp;repository_id={{ binding.repository_id }}">Обновить доступ</a>{% endif %}
+<details><summary>Сведения о привязке</summary>
+<dl><dt>ID установки</dt><dd>{{ binding.installation_id }}</dd>
+<dt>ID репозитория</dt><dd>{{ binding.repository_id }}</dd>
+<dt>Основная ветка</dt><dd><bdi>{{ binding.default_ref }}</bdi></dd>
+<dt>Последнее подтверждение доступа</dt><dd>{{ verified }}</dd>
+<dt>Версия настроек</dt><dd>{{ saved.settings_revision }}</dd>
+<dt>Поколение привязки</dt><dd><bdi>{{ binding.binding_generation }}</bdi></dd>
+<dt>Регистрация проекта</dt><dd><bdi>{{ binding.project_generation }}</bdi></dd></dl>
+</details>
+</div>
+{% elif configured %}
+<p>Репозиторий не привязан.</p>
+<form method="get" action="{{ target }}" data-settings-pending="Загружаем установки GitHub App…">
+<button class="github-outline" type="submit">Выбрать установку</button>
+<span class="github-pending" data-settings-status role="status"></span>
+</form>
+{% else %}<p>{{ access }}</p>{% endif %}
+</section>
+<section class="owner-card outlined github-card" id="github-automation" aria-labelledby="automation-title">
+<h2 id="automation-title">Автоматические проверки</h2>
+{% if let Some(binding) = saved.binding %}
+<div class="github-automation-layout">
+<p class="github-check-state{% if binding.enabled && access.is_empty() %} github-verified{% endif %}">
+<span class="status-dot" aria-hidden="true"></span>
+<strong>{% if binding.enabled %}Проверки включены{% else %}Проверки выключены{% endif %}</strong></p>
+{% if binding.enabled %}
+<a class="action-link github-outline github-automation-action" href="{{ target }}?confirm=disable">Выключить проверки</a>
+{% elif access.is_empty() && (!binding.forks_enabled || boundary) %}
+<form class="github-automation-action" method="post" action="{{ target }}/enable" data-settings-pending="Сохраняем настройки GitHub…">
+{{ version_fields() }}<button class="github-outline" type="submit">Включить проверки</button>
+<span class="github-pending" data-settings-status role="status"></span>
+</form>
+{% endif %}
+<p class="github-automation-description"><span class="desktop-caption">Проверяем push в <bdi>{{ branch }}</bdi> и изменения PR, готовых к ревью.</span><span class="mobile-caption">Основная ветка и готовые PR.</span></p>
+<div class="github-forks">
+<p class="github-forks-state">{% if binding.forks_enabled && boundary %}Сторонние PR разрешены{% else %}Сторонние PR выключены{% endif %}</p>
+{% if !boundary %}
+<details><summary>Почему включение недоступно</summary><p>{{ boundary_message }}</p></details>
+{% else %}
+<p>Изоляция подтверждена сервером.</p>
+{% endif %}
+{% if binding.forks_enabled || (boundary && access.is_empty()) %}
+<form method="post" action="{{ target }}/forks" data-settings-pending="Сохраняем настройки GitHub…">
+{{ version_fields() }}
+<input type="hidden" name="enabled" value="{% if binding.forks_enabled %}off{% else %}on{% endif %}">
+<button class="github-outline" type="submit">{% if binding.forks_enabled %}Выключить сторонние PR{% else %}Разрешить сторонние PR{% endif %}</button>
+<span class="github-pending" data-settings-status role="status"></span>
+</form>
+{% endif %}
+</div>
+</div>
+{% if binding.enabled && !access.is_empty() %}<p>Новые автоматические проверки остановлены до восстановления доступа.</p>{% endif %}
+{% else %}<p>Автоматические проверки можно включить после привязки.</p>{% endif %}
+</section>
+{% include "github-delivery.html" %}
+<section class="owner-card outlined github-card" id="ci-coverage" aria-labelledby="ci-coverage-title">
+<h2 id="ci-coverage-title">Покрытие из CI</h2>
+<p class="github-coverage-caption"><span class="desktop-caption">Импорт покрытия из CI для проекта <bdi>{{ project }}</bdi> · LCOV и Cobertura</span><span class="mobile-caption">Токен с правом импорта.<br>Только проект <bdi>{{ project }}</bdi>.</span></p>
+<div class="github-coverage-actions">
+<form method="post" action="{{ settings_path }}/tokens/prepare">
+{{ version_fields() }}
+<input type="hidden" name="purpose" value="coverage">
+<button class="primary" type="submit">Новый токен</button>
+</form>
+<details id="ci-coverage-instructions">
+<summary class="arrow">Инструкция по загрузке</summary>
+<ol>
+<li>Выдайте для проекта токен роли <code>ci</code> с правом <code>coverage:write</code>. Сохраните его в хранилище секретов CI.</li>
+<li>Отправьте готовый отчёт в <code>POST /api/v1/projects/{{ project }}/coverage</code>. Передайте LCOV как <code>text/plain</code> или Cobertura как <code>application/xml</code>, длину тела в <code>Content-Length</code> и токен в заголовке <code>Authorization: Bearer</code>.</li>
+<li>Укажите <code>Digest</code> (SHA-256 отчёта в Base64 с префиксом <code>sha-256=</code>) и <code>Idempotency-Key</code> для этой попытки загрузки. Передайте точный <code>X-KnotFox-SHA</code> или <code>X-KnotFox-Snapshot-Digest</code>, а также <code>X-KnotFox-Scope</code>, <code>X-KnotFox-Producer</code>, <code>X-KnotFox-Producer-Version</code> и <code>X-KnotFox-CI-Ref</code>.</li>
+</ol>
+<p>Ответ содержит номер и статус приёма. Измерение появится после подтверждения снимка и области отчёта.</p>
+</details>
+</div>
+</section>

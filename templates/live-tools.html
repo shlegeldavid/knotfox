@@ -1,0 +1,7 @@
+{% macro analyzer_rows(tools) %}
+    {% for tool in tools.iter() %}
+    <li data-tool="{{ tool.name }}" data-status="{{ tool.status }}"><bdi>{{ tool.name }}</bdi>
+        <span>{{ tool.label }}{% if let Some(reason) = tool.reason %} · {{ reason }}{% endif %}</span>
+    </li>
+    {% endfor %}
+{% endmacro %}

@@ -1,0 +1,26 @@
+<section class="owner-card outlined overview-delivery" aria-labelledby="overview-delivery-title" data-delivery-panel{% if rows.is_empty() %} hidden{% endif %}>
+    <header data-delivery-heading>
+        <h2 id="overview-delivery-title">{% if rows.len() == 1 %}Не удалось опубликовать проверку в GitHub{% else %}Не удалось опубликовать проверки в GitHub{% endif %}</h2>
+        <p>Автоматические повторы исчерпаны{% if let Some(name) = repository %} · <bdi>{{ name }}</bdi>{% endif %}</p>
+    </header>
+    <ul data-delivery-rows>
+        {% for row in rows %}
+        <li data-delivery-id="{{ row.id }}">
+            <div class="overview-delivery-target">
+                <details>
+                    <summary><bdi>{{ row.target }}</bdi> · <bdi title="{{ row.sha }}">{{ row.short_sha }}</bdi></summary>
+                    <p>{% if repository.is_none() %}<bdi>{{ row.repository }}</bdi> · {% endif %}<bdi>{{ row.sha }}</bdi></p>
+                    {% for context in row.contexts %}
+                    <p>{% if let Some(number) = context.pull_request_number %}PR #{{ number }} · {% endif %}<bdi>{{ context.head_ref }}</bdi></p>
+                    {% endfor %}
+                </details>
+                {% if row.previous_commit %}<span>Предыдущий коммит</span>{% endif %}
+                {% if row.previous_assessment %}<span>Прежняя версия оценки</span>{% endif %}
+                {% if row.previous_binding %}<span>Прежняя привязка</span>{% endif %}
+            </div>
+            <a class="action-link arrow" data-delivery-link="analysis" href="{{ row.analysis }}" aria-label="Открыть анализ · {{ row.target }} · {{ row.short_sha }} · {{ row.short_assessment }}">Анализ #{{ row.short_run }} · {{ row.short_assessment }}</a>
+            <a class="action-link arrow" data-delivery-link="settings" href="{{ row.settings }}" aria-label="Настройки доставки · {{ row.target }} · {{ row.short_sha }}">Настройки доставки</a>
+        </li>
+        {% endfor %}
+    </ul>
+</section>

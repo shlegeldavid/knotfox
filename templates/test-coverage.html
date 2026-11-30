@@ -1,0 +1,96 @@
+<section id="test-coverage" class="test-coverage{% if compact %} test-coverage-compact{% endif %}" data-coverage-status="{{ status }}" data-coverage-source="{{ source_identity }}" aria-labelledby="test-coverage-heading">
+    <header class="coverage-heading">
+        <h2 id="test-coverage-heading" tabindex="-1">Покрытие тестами</h2>
+        {% if !compact && !axes.is_empty() %}<span class="coverage-status">{{ label }}</span>{% endif %}
+    </header>
+    <div class="owner-card outlined coverage-measurement">
+        {% if let Some(area) = scope %}
+        <h3>{% if compact %}<span class="coverage-status">{{ label }}</span>{% else %}Измеренная область{% endif %} · <bdi>{{ area }}</bdi></h3>
+        {% if let Some(files) = files %}<p class="metadata">Сопоставлено {{ files }} файлов отчёта</p>{% endif %}
+        {% else %}
+        <h3 class="coverage-status">{{ label }}</h3>
+        {% endif %}
+        {% if let Some(message) = message %}<p>{{ message }}</p>{% endif %}
+        {% if let Some(previous) = previous_sha %}
+        <p>Последний отчёт относится к <bdi title="{{ previous }}">{{ "{:.8}"|format(previous) }}</bdi>.
+        {% if let Some(sha) = current_sha %}Для текущего коммита <bdi title="{{ sha }}">{{ "{:.8}"|format(sha) }}</bdi> отчёт ещё не поступил.{% endif %}</p>
+        {% endif %}
+        {% if !axes.is_empty() %}
+        <dl class="coverage-axes">
+            {% for axis in axes %}
+            <div><dt>{{ axis.label }}</dt>
+                <dd>{% if let Some(percent) = axis.percent %}
+                    <strong>{{ percent }}</strong>{% if let Some(count) = axis.count %}<span class="metadata">{{ count }}</span>{% endif %}
+                    {% if !compact %}<meter value="{{ axis.thousandths }}" max="1000" aria-hidden="true"></meter>{% endif %}
+                {% else %}<span class="metadata">{{ axis.reason }}</span>{% endif %}</dd>
+            </div>
+            {% endfor %}
+        </dl>
+        {% endif %}
+        {% if let Some(report) = selected %}
+        <div class="coverage-confirmed">
+            {% if !compact %}<strong>Отчёт подтверждён для этого снимка</strong>{% endif %}
+            <p class="metadata">{{ report.format }}{% if let Some(producer) = report.producer %} · <bdi>{{ producer }}</bdi>{% endif %}{% if let Some(target) = report.verified_target %} · <bdi>{{ target }}</bdi>{% endif %} · версия отчёта {{ report.revision }} · <time>{{ report.received }}</time></p>
+        </div>
+        {% endif %}
+        {% if status == "missing" || status == "expired" %}
+        <a class="action-link arrow" data-coverage-action="instructions" href="{{ instructions }}">Инструкция по загрузке</a>
+        {% elif compact %}
+        {% if let Some(path) = exact %}
+        <a class="action-link arrow" data-coverage-action="exact" href="{{ path }}#test-coverage">{% if status == "stale" %}Открыть предыдущий анализ{% else if status == "source_mismatch" %}Открыть текущий анализ{% else %}Сведения о покрытии{% endif %}</a>
+        {% endif %}
+        {% endif %}
+    </div>
+    {% if let Some(attempt) = attempt %}
+    <div class="owner-card outlined coverage-attempt"{% if !axes.is_empty() %} id="coverage-replacement"{% endif %}>
+        {% if !axes.is_empty() %}<h3>Не удалось заменить отчёт</h3>{% endif %}
+        {% if attempt.status != "pending" && attempt.status != "expired" %}<p>{{ attempt.explanation() }}</p>{% endif %}
+        <p class="metadata">Попытка <bdi><code>{{ attempt.id }}</code></bdi> · <time>{{ attempt.received }}</time></p>
+        <p class="metadata">{{ attempt.format }} · заявленная область <bdi>{{ attempt.declared_scope }}</bdi>
+            {% if let Some(sha) = attempt.claimed_sha %} · SHA <bdi title="{{ sha }}">{{ "{:.8}"|format(sha) }}</bdi>{% endif %}
+            {% if let Some(digest) = attempt.snapshot_digest %} · Снимок <bdi title="{{ digest }}">{{ "{:.8}"|format(digest) }}</bdi>{% endif %}
+        </p>
+        {% if let Some(report) = selected %}<p class="metadata">Показан ранее принятый отчёт от <time>{{ report.received }}</time>.</p>{% endif %}
+    </div>
+    {% endif %}
+    {% if let Some(evidence) = evidence %}
+    <details class="owner-card outlined coverage-provenance" id="coverage-provenance">
+        <summary><strong>Происхождение отчёта</strong></summary>
+        <dl>
+            <div><dt>SHA-256 отчёта</dt><dd><code class="coverage-digest">{{ evidence.measurement.report_digest }}</code></dd></div>
+            <div><dt>Источник</dt><dd>{{ evidence.proof() }}{% if let Some(reference) = evidence.measurement.source_proof.git_ref %} · <bdi>{{ reference }}</bdi>{% endif %}</dd></div>
+            {% if let Some(sha) = evidence.measurement.verified_sha %}<div><dt>Коммит</dt><dd><code>{{ sha }}</code></dd></div>{% endif %}
+            <div><dt>Digest снимка</dt><dd><code>{{ evidence.measurement.snapshot_digest }}</code></dd></div>
+            <div><dt>Подтверждённая область</dt><dd><bdi>{{ evidence.measurement.canonical_scope }}</bdi><br><code>{{ evidence.measurement.source_proof.verified_scope }}</code></dd></div>
+            {% if let Some(report) = selected %}<div><dt>Принятый отчёт</dt><dd>{{ report.format }}{% if let Some(producer) = report.producer %} · <bdi>{{ producer }}</bdi>{% endif %} · <time>{{ report.received }}</time></dd></div>{% endif %}
+            <div><dt>Квитанция принятого отчёта</dt><dd><code>{{ evidence.receipt }}</code></dd></div>
+            <div><dt>Версия парсера</dt><dd>{{ evidence.measurement.parser_version }}</dd></div>
+            <div><dt>Версия сопоставления</dt><dd>{{ evidence.measurement.mapping_version }}</dd></div>
+        </dl>
+    </details>
+    <div class="owner-card outlined coverage-mapping" id="coverage-paths">
+        <div class="coverage-mapping-heading"><h3>Сопоставление путей</h3>
+            {% if let Some(files) = files %}<p class="metadata">{{ files }} файлов отчёта</p>{% endif %}
+        </div>
+        {% if self.omitted() == 0 %}<p>Пропусков при сопоставлении нет.</p>{% endif %}
+        <table class="coverage-paths" aria-label="Сопоставление путей" role="table">
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Путь в отчёте</th><th scope="col" role="columnheader">Состояние</th><th scope="col" role="columnheader">Подробности</th></tr></thead>
+            <tbody role="rowgroup">
+            <tr role="row"><td role="cell" data-label="Путь в отчёте">{% if let Some(area) = scope %}<bdi>{{ area }}</bdi>{% endif %}</td><td role="cell" data-label="Состояние" class="coverage-path-mapped">Сопоставлено</td><td role="cell" data-label="Подробности">{% if evidence.measurement.files_mapped == 1 %}1 файл{% else %}{{ evidence.measurement.files_mapped }} файлов{% endif %}</td></tr>
+            {% for sample in evidence.paths.samples %}
+            <tr role="row"><td role="cell" data-label="Путь в отчёте">{% if let Some(path) = sample.display_path() %}<bdi>{{ path }}</bdi>{% else %}Путь скрыт{% endif %}</td><td role="cell" data-label="Состояние" class="coverage-path-omitted">{{ sample.label() }}</td><td role="cell" data-label="Подробности">{{ sample.explanation() }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% if self.omitted() > 0 %}<p class="metadata">Без измерений · {{ self.omitted() }} · не сопоставлено {{ evidence.paths.unmatched }}. Пути вне снимка не участвуют в измеренной области.</p>{% endif %}
+        {% if evidence.paths.samples.len() < self.omitted() %}<p class="metadata">Показано {{ evidence.paths.samples.len() }} из {{ self.omitted() }} пропущенных путей. Список ограничен 16 записями.</p>{% endif %}
+        {% if evidence.paths.duplicate_aliases > 0 %}<p class="metadata">Повторные записи объединены · {{ evidence.paths.duplicate_aliases }}</p>{% endif %}
+    </div>
+    {% endif %}
+    {% if let Some(path) = newer %}
+    <div class="coverage-newer"><strong>Сохранённая версия оценки</strong> <a class="action-link arrow" href="{{ path }}#test-coverage">Открыть новую версию оценки</a></div>
+    {% endif %}
+    {% if read_error %}<p class="metadata">Не удалось прочитать сведения о покрытии. Обновите страницу.
+        {% if !compact %}{% if let Some(path) = exact %}<a class="action-link arrow" href="{{ path }}#test-coverage">Обновить статус</a>{% endif %}{% endif %}
+    </p>{% endif %}
+</section>

@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block main %}
+{% if let Some(reference) = reference %}
+<div class="page-trail"><div><a href="/owner/projects">Проекты</a><span>/</span><bdi>{{ project }}</bdi></div>
+    <span class="branch-badge"><bdi>{{ reference }}</bdi></span>
+</div>
+{% endif %}
+<header class="page-heading"><div><h1>История</h1><p>{{ project }}</p></div>
+    {% if reference.is_some() %}<a class="action-link refresh secondary" href="{{ layout.return_to }}">Обновить</a>{% endif %}
+</header>
+<div class="owner-flow history-flow">
+    {% if reference.is_none() %}
+    <p>Ветка этого снимка не подтверждена. История ветки недоступна.</p>
+    {% endif %}
+    {% if reference.is_none() || analysis.is_some() %}
+    <nav aria-label="Вернуться">
+        {% if let Some(analysis) = analysis %}<a href="{{ analysis }}">Вернуться к анализу</a>{% endif %}
+        <a href="{{ overview }}">Открыть обзор</a>
+    </nav>
+    {% endif %}
+    {% if let Some(reference) = reference %}
+    <div class="owner-card outlined history-controls">
+    <nav class="history-modes" aria-label="Режим истории">
+        {% for link in modes %}
+        <a href="{{ link.href }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.label }}</a>
+        {% endfor %}
+    </nav>
+    {% if single %}
+    <form class="history-metric-form" method="get" action="{{ action }}">
+        <input type="hidden" name="ref" value="{{ reference }}">
+        <input type="hidden" name="mode" value="single">
+        {% if let Some(run) = selection.run %}<input type="hidden" name="run" value="{{ run }}">{% endif %}
+        {% if let Some(assessment) = selection.assessment %}<input type="hidden" name="assessment" value="{{ assessment }}">{% endif %}
+        <label for="history-metric">Метрика</label>
+        <select id="history-metric" name="metric">
+            {% for option in options %}
+            <option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Показать метрику</button>
+    </form>
+    {% endif %}
+    </div>
+    {% endif %}
+    {% if reference.is_some() && rows.is_empty() %}
+    <p>У этой ветки пока нет сохранённых запусков.</p>
+    {% endif %}
+    {% if !rows.is_empty() %}
+    <p class="metadata">Период · {{ window }}</p>
+    {% for chart in charts %}
+    <figure class="history-figure{% if chart.coverage %} history-coverage{% endif %}">
+        <figcaption class="section-heading"><div><h2>{{ chart.title }}</h2><p>{{ chart.unit }}{% if !chart.scope.is_empty() %} · {{ chart.scope }}{% endif %}</p></div></figcaption>
+        <div class="owner-card outlined">
+        <svg data-chart="{{ chart.id }}" class="history-chart" viewBox="0 0 640 182"
+             role="img" aria-labelledby="history-{{ chart.id }}-title history-{{ chart.id }}-description">
+            <title id="history-{{ chart.id }}-title">{{ chart.title }}</title>
+            <desc id="history-{{ chart.id }}-description">{{ chart.summary }}</desc>
+            {% for tick in chart.ticks %}
+            <text x="64" y="{{ tick.y }}" text-anchor="end" dominant-baseline="middle">{{ tick.label }}</text>
+            <line class="history-guide" x1="72" x2="568" y1="{{ tick.y }}" y2="{{ tick.y }}"/>
+            {% endfor %}
+            {% for gap in chart.gaps %}
+            <line class="history-gap" x1="{{ gap.x }}" x2="{{ gap.x }}" y1="32" y2="156" data-gap="{{ gap.x }}"/>
+            {% endfor %}
+            {% for change in chart.changes %}
+            <line class="history-change" x1="{{ change.x }}" x2="{{ change.x }}" y1="29" y2="162" data-change="{{ change.x }}"/>
+            <text x="{{ change.x }}" y="18" text-anchor="middle">Смена</text>
+            {% endfor %}
+            {% for line in chart.lines %}
+            <line class="history-series{% if line.dotted %} history-dotted{% endif %}" data-segment="{{ line.series }}"
+                  x1="{{ line.x1 }}" y1="{{ line.y1 }}" x2="{{ line.x2 }}" y2="{{ line.y2 }}"/>
+            {% endfor %}
+            {% for point in chart.points %}
+            {% if point.square %}
+            <rect data-series="{{ point.series }}" data-point="{{ point.value }}"
+                  class="history-point{% if point.initial %} history-first{% endif %}"
+                  x="{{ point.x - 4 }}" y="{{ point.y - 4 }}" width="8" height="8"/>
+            {% else %}
+            <circle data-series="{{ point.series }}" data-point="{{ point.value }}"
+                    class="history-point{% if point.initial %} history-first{% endif %}"
+                    cx="{{ point.x }}" cy="{{ point.y }}" r="{% if point.initial %}6{% else %}4{% endif %}"/>
+            {% endif %}
+            {% endfor %}
+            {% for time in chart.time_ticks %}
+            <text x="{{ time.x }}" y="176" text-anchor="middle">{{ time.label }}</text>
+            {% endfor %}
+        </svg>
+        <p class="metadata">{{ chart.summary }} Разрыв — нет измерения или сменился режим сравнения.</p>
+        {% if chart.id == "findings" %}<p class="metadata">● Новые · ▪ Существующие</p>{% endif %}
+        {% if !chart.changes.is_empty() %}
+        <ul class="history-change-list">
+            {% for mark in chart.changes %}
+            <li>{{ mark.date }} · {% for reason in mark.reasons %}{{ reason }}{% if !loop.last %}, {% endif %}{% endfor %}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if !chart.gaps.is_empty() %}
+        <ul class="history-change-list">
+            {% for gap in chart.gaps %}
+            <li>{{ gap.date }} · {{ gap.reasons|join(", ") }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        </div>
+    </figure>
+    {% endfor %}
+    <section aria-labelledby="history-values">
+        <header class="section-heading"><h2 id="history-values">{% if coverage_table %}Сохранённые измерения{% else %}Значения по запускам{% endif %}</h2></header>
+        <div class="owner-card outlined">
+        <div class="history-scroll" role="region" aria-labelledby="history-values" tabindex="0">
+        <table class="history-table">
+            <thead><tr>
+                {% if coverage_table %}<th scope="col">Дата и коммит</th>
+                {% else %}<th scope="col">Наблюдение</th><th scope="col">Источник</th>{% endif %}
+                {% for label in columns %}<th scope="col">{{ label }}</th>{% endfor %}
+                {% if coverage_table %}<th scope="col">Область</th><th scope="col">Анализ</th>{% endif %}
+            </tr></thead>
+            <tbody>
+            {% for row in rows %}
+            <tr data-run="{{ row.value.run }}" data-observed-at="{{ row.value.time }}"{% if row.focused %} aria-current="true"{% endif %}>
+                <th scope="row" class="history-observation">
+                    <time>{{ row.value.date }}</time><br>
+                    {% if coverage_table %}
+                    <details class="history-run-details">
+                        <summary><bdi><code>{{ "{:.8}"|format(row.value.sha) }}</code></bdi></summary>
+                        <div><bdi><code>{{ row.value.sha }}</code></bdi></div>
+                        <div>{{ row.value.source }} · Снимок <code>{{ row.value.snapshot }}</code></div>
+                        {% if let Some(id) = row.value.assessment %}<div>Версия оценки <code>{{ id }}</code></div>{% endif %}
+                        {% if let Some(reason) = row.value.reason %}<p>{{ reason }}</p>{% endif %}
+                    </details>
+                    {% else if let Some(exact) = row.exact %}<a href="{{ exact }}">Анализ · {{ row.value.run }}</a>
+                    {% else %}<code>{{ row.value.run }}</code>{% endif %}
+                </th>
+                {% if !coverage_table %}
+                <td>{{ row.value.source }} · <code>{{ row.value.sha }}</code>
+                    {% if row.value.source == "Рабочий снимок" %}<br>Снимок · <code>{{ row.value.snapshot }}</code>{% endif %}
+                    {% if let Some(reason) = row.value.reason %}<br>{{ reason }}{% endif %}
+                </td>
+                {% endif %}
+                {% for cell in row.cells %}
+                <td data-label="{{ cell.heading }}" data-metric="{{ cell.metric }}"{% if let Some(value) = cell.exact %} data-value="{{ value }}"{% endif %}>
+                    <div><strong>{{ cell.display }}</strong>
+                    {% if !cell.coverage && !cell.scope.is_empty() %}<small>{{ cell.scope }}</small>{% endif %}
+                    {% if !cell.missing.is_empty() && cell.display != "Нет отчёта" %}<small>{{ cell.missing }}</small>{% endif %}
+                    {% if !cell.evidence.is_empty() %}<small>{{ cell.evidence }}</small>{% endif %}
+                    {% if !cell.coverage %}{% for change in cell.changes %}<small>{{ change }}</small>{% endfor %}{% endif %}</div>
+                </td>
+                {% endfor %}
+                {% if coverage_table %}
+                <td data-label="Область"><div>
+                    {% if row.coverage_scope.is_empty() %}—{% else %}{{ row.coverage_scope }}{% endif %}
+                    {% for change in row.coverage_changes %}<small class="history-boundary">{{ change }}</small>{% endfor %}
+                </div></td>
+                <td data-label="Анализ">
+                    {% if let Some((exact, assessment)) = row.exact.as_ref().zip(row.value.assessment.as_ref()) %}
+                    <a class="action-link arrow history-exact" href="{{ exact }}" aria-label="Открыть анализ запуска {{ row.value.run }}, версия {{ assessment }}">#{{ "{:.8}"|format(row.value.run) }} · {{ "{:.8}"|format(assessment) }}</a>
+                    {% else %}<span>Недоступен</span>{% endif %}
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+        </div>
+    </section>
+    {% endif %}
+    {% if next.is_some() || latest.is_some() %}
+    <nav aria-label="Страницы истории">
+        {% if let Some(latest) = latest %}<a href="{{ latest }}">Новые запуски</a>{% endif %}
+        {% if let Some(next) = next %}<a rel="next" href="{{ next }}">Более ранние запуски</a>{% endif %}
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

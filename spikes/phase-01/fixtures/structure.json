@@ -1,0 +1,82 @@
+{
+  "clones": {
+    "sources": {
+      "py": "total = first + second\nresult = total * 13\n\n# comment between calculations\nresult = result + 41\nresult = result // 2\ncache = result + 7\nrecord = cache % 11\n\n# trailing comment\n",
+      "ts": "const total = first + second;\nlet result = total * 13;\n\n// comment between calculations\nresult = result + 41;\nresult = result / 2;\nconst cache = result + 7;\nconst record = cache % 11;\n\n// trailing comment\n",
+      "js": "let price = base * quantity;\nprice += 31;\nprice -= 7;\nprice *= 2;\nprice /= 5;\nprice %= 11;\nprice += 101;\n",
+      "unique.py": "signature = (22 * 89) + 103\n# comment\n\n\n\n# tail\n",
+      "unique.ts": "const signature = (22 * 89) + 103;\n// comment\n\n\n\n// tail\n",
+      "unique.js": "const signature = (22 * 89) + 103;\n// comment\n\n\n\n// tail\n",
+      "bad.py": "def missing(\n",
+      "bad.ts": "const broken: number = ;\n",
+      "bad.js": "const broken = ;\n",
+      "unsupported.txt": "unused input\n",
+      "sample.go": "package main\n\nfunc demo(x int) int {\n\n  return x + 1\n}\n",
+      "sample.rs": "fn demo(x: i32) -> i32 {\n\n  x + 1\n\n\n}\n",
+      "sample.c": "int demo(int x) {\n\n  return x + 1;\n\n\n}\n",
+      "sample.cpp": "int demo(int x) {\n\n  return x + 1;\n\n\n}\n"
+    },
+    "manual": {
+      "block_lines": [1, 2, 5, 6, 7, 8],
+      "javascript_lines": [1, 2, 3, 4, 5, 6, 7],
+      "shifted_lines": [2, 3, 6, 7, 8, 9],
+      "self_duplicate_lines": [1, 2, 5, 6, 7, 8, 12, 13, 16, 17, 18, 19],
+      "eligible_unique_lines": [1],
+      "union_pairs": [
+        [["same.py", 1, 6], ["main.py", 1, 6]],
+        [["same.py", 5, 8], ["same.py", 15, 18]],
+        [["same.py", 1, 6], ["main.py", 1, 6]]
+      ],
+      "union_eligible": {
+        "main.py": [1, 2, 5, 6, 7, 8, 9],
+        "same.py": [1, 2, 5, 6, 7, 8, 16, 18],
+        "unique.py": [1]
+      },
+      "union_expected": {
+        "main.py": [1, 2, 5, 6],
+        "same.py": [1, 2, 5, 6, 7, 8, 16, 18],
+        "unique.py": []
+      }
+    }
+  },
+  "functions": {
+    "sources": {
+      "nested.py": "outside = 42\ndef outer(x):\n    x += 1\n    # note\n\n    def inner(y):\n        if y:\n            return y + 1\n        return 0\n    return inner(x)\noutside += 1\n",
+      "nested.ts": "const outside = 42;\nfunction outer(x: number): number {\n  x += 1;\n  // note\n\n  function inner(y: number): number {\n    if (y) return y + 1;\n    return 0;\n  }\n  return inner(x);\n}\nconst other = outside + 1;\n",
+      "nested.js": "const outside = 42;\nfunction outer(x) {\n  x += 1;\n  // note\n\n  function inner(y) {\n    if (y) return y + 1;\n    return 0;\n  }\n  return inner(x);\n}\nconst other = outside + 1;\n",
+      "valid.py": "def identity(x):\n    return x\n",
+      "valid.ts": "function id(x: number): number { return x }\n",
+      "valid.js": "function id(x) { return x }\n",
+      "invalid.py": "def identity(\n",
+      "invalid.ts": "function id(x: number): number { return ;",
+      "invalid.js": "function id(x) { return ;",
+      "zero.ts": "const identifier: number = 42;\n",
+      "sample.go": "package main\nfunc demo(x int) int {\n    return x + 1\n}\n",
+      "sample.rs": "fn demo(x: i32) -> i32 {\n    x + 1\n}\n",
+      "sample.c": "int demo(int x) {\n    return x + 1;\n}\n",
+      "sample.cpp": "int demo(int x) {\n    return x + 1;\n}\n"
+    },
+    "manual_nested": {
+      "python": {
+        "outer": {"start": 2, "end": 10, "raw_nloc": 4, "ccn": 1, "owned": [2, 3, 10]},
+        "outer.inner": {"start": 6, "end": 9, "raw_nloc": 4, "ccn": 2, "owned": [6, 7, 8, 9]}
+      },
+      "typescript": {
+        "outer": {"start": 2, "end": 11, "raw_nloc": 5, "ccn": 1, "owned": [2, 3, 10, 11]},
+        "inner": {"start": 6, "end": 9, "raw_nloc": 4, "ccn": 2, "owned": [6, 7, 8, 9]}
+      }
+    },
+    "boundaries": [
+      {"name": "ccn10.py", "prefix": "def measure(x):\n", "line": "    if x: x += 1\n", "repeat": 9, "suffix": "    return x\n", "ccn": 10, "nloc": 11, "primary": 0, "sensitive": 0},
+      {"name": "ccn11.py", "prefix": "def measure(x):\n", "line": "    if x: x += 1\n", "repeat": 10, "suffix": "    return x\n", "ccn": 11, "nloc": 12, "primary": 0, "sensitive": 12},
+      {"name": "ccn15.py", "prefix": "def measure(x):\n", "line": "    if x: x += 1\n", "repeat": 14, "suffix": "    return x\n", "ccn": 15, "nloc": 16, "primary": 0, "sensitive": 16},
+      {"name": "ccn16.py", "prefix": "def measure(x):\n", "line": "    if x: x += 1\n", "repeat": 15, "suffix": "    return x\n", "ccn": 16, "nloc": 17, "primary": 17, "sensitive": 17},
+      {"name": "nloc60.py", "prefix": "def measure(x):\n", "line": "    x += 1\n", "repeat": 58, "suffix": "    return x\n", "ccn": 1, "nloc": 60, "primary": 0, "sensitive": 0},
+      {"name": "nloc61.py", "prefix": "def measure(x):\n", "line": "    x += 1\n", "repeat": 59, "suffix": "    return x\n", "ccn": 1, "nloc": 61, "primary": 61, "sensitive": 61},
+      {"name": "ccn15.ts", "prefix": "function measure(x: number): number {\n", "line": "  if (x) x += 1;\n", "repeat": 14, "suffix": "  return x;\n}\n", "ccn": 15, "nloc": 17, "primary": 0, "sensitive": 17},
+      {"name": "ccn16.ts", "prefix": "function measure(x: number): number {\n", "line": "  if (x) x += 1;\n", "repeat": 15, "suffix": "  return x;\n}\n", "ccn": 16, "nloc": 18, "primary": 18, "sensitive": 18},
+      {"name": "nloc60.ts", "prefix": "function measure(x: number): number {\n", "line": "  x += 1;\n", "repeat": 57, "suffix": "  return x;\n}\n", "ccn": 1, "nloc": 60, "primary": 0, "sensitive": 0},
+      {"name": "nloc61.ts", "prefix": "function measure(x: number): number {\n", "line": "  x += 1;\n", "repeat": 58, "suffix": "  return x;\n}\n", "ccn": 1, "nloc": 61, "primary": 61, "sensitive": 61}
+    ]
+  }
+}

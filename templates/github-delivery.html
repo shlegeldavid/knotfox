@@ -1,0 +1,79 @@
+<section class="owner-card outlined github-card github-delivery" id="github-delivery" aria-labelledby="delivery-title">
+<h2 id="delivery-title"><span class="desktop-caption">Доставка проверок в GitHub</span><span class="mobile-caption">Доставка в GitHub</span></h2>
+<p class="metadata" data-settings-delivery-reading hidden>Чтение доставки</p>
+{% if delivery_conflict %}
+<p role="alert" tabindex="-1" autofocus data-settings-error>{{ delivery_message }}</p>
+<a class="action-link" href="{{ settings_path }}#github-delivery">Обновить сведения о доставке</a>
+{% endif %}
+{% if deliveries.is_empty() %}
+<p class="github-repository">Публикаций в GitHub пока нет</p>
+{% else %}
+<p class="desktop-caption">Повтор отправляет сохранённую оценку в GitHub без запуска сканеров.</p>
+<p class="mobile-caption">Повтор отправляет сохранённую оценку без запуска сканеров.</p>
+<table class="github-delivery-table" role="table" aria-labelledby="delivery-title">
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Цель</th><th scope="col" role="columnheader">Оценка</th><th scope="col" role="columnheader">Доставка</th><th scope="col" role="columnheader">Действие</th></tr></thead>
+<tbody role="rowgroup">
+{% for row in deliveries %}
+<tr id="github-delivery-{{ row.key.external_id }}" role="row">
+<td role="cell">
+<details>
+<summary><bdi>{{ row.target }}</bdi> · <bdi title="{{ row.key.head_sha }}">{{ row.short_sha }}</bdi></summary>
+<p><bdi>{{ row.key.repository }}</bdi> · <bdi>{{ row.key.head_sha }}</bdi></p>
+{% for context in row.contexts %}
+<p>{% if let Some(number) = context.pull_request_number %}PR #{{ number }} · {% endif %}<bdi>{{ context.head_ref }}</bdi>{% if !context.current %} · прежняя цель{% endif %}</p>
+{% endfor %}
+<p>Поколение привязки · <bdi>{{ row.key.binding_generation }}</bdi></p>
+{% if let Some(id) = row.key.run_id %}<p>Запуск · <bdi>{{ id }}</bdi></p>{% endif %}
+{% if let Some(id) = row.key.assessment_id %}<p>Оценка · <bdi>{{ id }}</bdi></p>{% endif %}
+</details>
+{% if row.previous_commit %}<span class="github-delivery-meta">Предыдущий коммит</span>{% endif %}
+{% if row.key.previous_assessment %}<span class="github-delivery-meta">Прежняя версия оценки</span>{% endif %}
+{% if row.key.previous_binding %}<span class="github-delivery-meta">Прежняя привязка</span>{% endif %}
+</td>
+<td role="cell">
+<span class="github-delivery-meta">{{ row.assessment }}</span>
+{% if let Some(id) = row.key.assessment_id %}<span class="github-delivery-meta"><bdi>{{ "{:.8}"|format(id) }}</bdi></span>{% endif %}
+</td>
+<td role="cell">
+<strong data-delivery-state="{{ row.key.delivery_status }}">{{ row.status }}</strong>
+{% if !row.reason.is_empty() %}<span class="github-delivery-meta">{{ row.reason }}</span>{% endif %}
+<span class="github-delivery-meta">Попыток · {{ row.key.attempt_count }}</span>
+{% if let Some(next) = row.key.next_attempt_label %}<span class="github-delivery-meta">Следующая попытка · {{ next }}</span>{% endif %}
+<span class="github-delivery-meta">В очереди с {{ row.key.queued_at }} · версия доставки {{ row.key.desired_revision }}</span>
+</td>
+<td role="cell">
+{% if !delivery_conflict && !delivery_message.is_empty() && delivery_id == Some(row.key.external_id.as_str()) %}
+<p role="status">{{ delivery_message }}</p>
+{% endif %}
+{% if row.retry_allowed %}
+<form method="post" action="{{ target }}/delivery/retry" data-settings-pending="Отправляем сохранённую оценку…">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="generation" value="{{ saved.project_generation }}">
+<input type="hidden" name="revision" value="{{ saved.settings_revision }}">
+<input type="hidden" name="binding_generation" value="{{ row.key.binding_generation }}">
+<input type="hidden" name="repository_id" value="{{ row.key.repository_id }}">
+<input type="hidden" name="head_sha" value="{{ row.key.head_sha }}">
+<input type="hidden" name="run_id" value="{{ row.key.run_id.as_deref().unwrap_or_default() }}">
+<input type="hidden" name="assessment_id" value="{{ row.key.assessment_id.as_deref().unwrap_or_default() }}">
+<input type="hidden" name="desired_revision" value="{{ row.key.desired_revision }}">
+<button class="primary" type="submit" aria-label="Повторить публикацию · {{ row.target }} · {{ row.short_sha }}">Повторить публикацию</button>
+<span class="github-pending" data-settings-status role="status"></span>
+</form>
+{% endif %}
+{% if !row.analysis_href.is_empty() %}
+<a class="action-link" href="{{ row.analysis_href }}" aria-label="Открыть анализ · {{ row.target }} · {{ row.short_sha }}">Открыть анализ #{{ "{:.8}"|format(row.key.run_id.as_deref().unwrap_or_default()) }} →</a>
+{% elif !row.attempt_href.is_empty() %}
+<a class="action-link" href="{{ row.attempt_href }}" aria-label="Открыть попытку · {{ row.target }} · {{ row.short_sha }}">Открыть попытку →</a>
+{% endif %}
+{% if !row.unavailable.is_empty() %}<p class="github-delivery-meta">Повтор недоступен. {{ row.unavailable }}</p>{% endif %}
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+<details>
+<summary>Сведения о доставке</summary>
+<p>Автоматическая отправка выполняет до пяти попыток в течение часа. Доставка и анализ имеют отдельные состояния.</p>
+</details>
+{% endif %}
+</section>

@@ -1,0 +1,62 @@
+{
+  "version": "0.17.6",
+  "platform": "linux-x86_64",
+  "url": "https://github.com/astral-sh/ruff/releases/download/0.17.6/ruff-x86_64-unknown-linux-gnu.tar.gz",
+  "archive_sha256": "94b33791f48cd54ab35ad673a443a5c001d3e6d87effeaba9899070b700d45f3",
+  "binary_member": "ruff-x86_64-unknown-linux-gnu/ruff",
+  "binary_sha256": "8fb6a01bcc4c3e610aeb445642d4dbd928889bb0aee66aad50bbf9606414757d",
+  "license": {
+    "expression": "MIT with bundled third-party terms in upstream LICENSE",
+    "url": "https://raw.githubusercontent.com/astral-sh/ruff/0.17.6/LICENSE",
+    "cache_path": "LICENSE",
+    "sha256": "2597d854122b77ddc71971564ca2350a37608575ce324adc5650a2b2051c8f18",
+    "archive_contains_license": false
+  },
+  "argv": [
+    "check", "--isolated", "--no-cache", "--output-format", "json",
+    "--select", "F401,F841,F631", "--target-version", "py311", "--ignore-noqa", "--"
+  ],
+  "parser_rules_version": "ruff@0.17.6",
+  "output": {
+    "format": "json",
+    "schema": "array of code, filename, location and end_location objects",
+    "native_exit": {"clean": 0, "finding": 1, "parser_error": 1, "argument_error": 2},
+    "scope": "one explicit nonempty regular Python fixture per case",
+    "exclusions": "any path outside the fixture allowlist, including symlinks",
+    "redaction": "persist rule and coordinates only"
+  },
+  "cases": [
+    {
+      "path": "ruff_case.py", "fixture": "fixtures/ruff_case.py",
+      "fixture_sha256": "3727adff524e0616022eadd8f4af21a0778b29fc4c77bdfefd1afce2cbf5e4b7",
+      "status": "finding", "exit": 1, "files": 1,
+      "findings": [{"rule": "F401", "path": "ruff_case.py", "start": [1, 8], "end": [1, 10]}]
+    },
+    {
+      "path": "local.py", "source": "def case():\n    result = 1\n",
+      "status": "finding", "exit": 1, "files": 1,
+      "findings": [{"rule": "F841", "path": "local.py", "start": [2, 5], "end": [2, 11]}]
+    },
+    {
+      "path": "assert_tuple.py", "source": "assert (1, 2)\n",
+      "status": "finding", "exit": 1, "files": 1,
+      "findings": [{"rule": "F631", "path": "assert_tuple.py", "start": [1, 1], "end": [1, 14]}]
+    },
+    {
+      "path": "assert_correct.py", "source": "assert 1 == 1\n",
+      "status": "clean", "exit": 0, "files": 1, "findings": []
+    },
+    {
+      "path": "corrected.py", "source": "import os\nos.getcwd()\n",
+      "status": "clean", "exit": 0, "files": 1, "findings": []
+    },
+    {
+      "path": "invalid.py", "source": "def invalid(:\n    pass\n",
+      "status": "parser_error", "exit": 1, "files": 1,
+      "findings": [
+        {"rule": "invalid-syntax", "path": "invalid.py", "start": [1, 13], "end": [1, 14]},
+        {"rule": "invalid-syntax", "path": "invalid.py", "start": [1, 14], "end": [2, 1]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{% macro identifier(label, value) %}
+<details class="identifier">
+    <summary>{{ label }} <bdi><code>{{ value|truncate(8) }}</code></bdi></summary>
+    <bdi><code>{{ value }}</code></bdi>
+</details>
+{% endmacro %}
+<!doctype html>
+<html lang="ru" data-theme="{{ layout.theme }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ layout.title }} · KnotFox</title>
+    <link rel="stylesheet" href="/owner/style.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <div class="owner-layout">
+        <aside class="owner-nav" aria-label="Навигация">
+            <a class="brand" href="/owner/projects"><span aria-hidden="true">🦊</span> KnotFox</a>
+            {% if let Some(session) = layout.session %}
+            <nav aria-label="Проекты">
+                <a href="/owner/projects"{% if layout.projects %} aria-current="page"{% endif %}>Все проекты</a>
+            </nav>
+            {% if let Some(nav) = layout.navigation %}
+            <nav class="project-navigation" aria-label="Разделы проекта">
+                <bdi>{{ nav.project }}</bdi>
+                <a href="{{ nav.overview }}"{% if nav.current == "overview" %} aria-current="page"{% endif %}>Обзор</a>
+                {% if let Some(path) = nav.analysis %}
+                <a href="{{ path }}"{% if nav.current == "analysis" %} aria-current="page"{% endif %}>Анализ</a>
+                {% else %}
+                <span class="nav-unavailable" aria-disabled="true">Анализ</span>
+                {% endif %}
+                {% if let Some(path) = nav.findings %}
+                <a href="{{ path }}"{% if nav.current == "findings" %} aria-current="page"{% endif %}>Находки</a>
+                {% else %}
+                <span class="nav-unavailable" aria-disabled="true">Находки</span>
+                {% endif %}
+                <a href="{{ nav.history }}"{% if nav.current == "history" %} aria-current="page"{% endif %}>История</a>
+                {% if nav.current == "settings" %}<a class="settings-mobile-nav" href="{{ nav.settings }}" aria-label="Настройки проекта" aria-current="page">Настройки</a>{% endif %}
+            </nav>
+            {% endif %}
+            <div class="owner-actions">
+                <form method="post" action="/owner/theme">
+                    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                    <input type="hidden" name="return_to" value="{{ layout.return_to }}">
+                    <button class="theme-dark" type="submit" name="theme" value="dark"
+                            aria-label="Переключить на тёмную тему"><span aria-hidden="true">☾</span>Тема</button>
+                    <button class="theme-light" type="submit" name="theme" value="light"
+                            aria-label="Переключить на светлую тему"><span aria-hidden="true">☼</span>Тема</button>
+                </form>
+                <details class="owner-account">
+                    <summary aria-label="Настройки сеанса"><span aria-hidden="true">⚙</span>Настройки</summary>
+                    <div class="owner-account-panel">
+                        {% if let Some(nav) = layout.navigation %}
+                        <a href="{{ nav.settings }}"{% if nav.current == "settings" %} aria-current="page"{% endif %}>Настройки проекта</a>
+                        {% endif %}
+                        <p>Идентификатор сеанса <code>{{ session.id }}</code></p>
+                        <form method="post" action="/owner/logout">
+                            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+                            <button type="submit">Выйти</button>
+                        </form>
+                    </div>
+                </details>
+                <div class="owner-health" role="status" data-health="{{ layout.health }}" aria-label="Состояние сервера">
+                    <span aria-hidden="true">●</span>{{ layout.health_label }}
+                </div>
+            </div>
+            {% endif %}
+        </aside>
+        <main id="main" tabindex="-1"{% if let Some(session) = layout.session %} data-owner-session="{{ session.id }}"{% endif %}>
+            {% block main %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{% if let Some(markdown) = badge.markdown %}
+<label for="{{ badge.anchor }}-markdown">Markdown для README · {{ badge.name }}</label>
+<textarea id="{{ badge.anchor }}-markdown" rows="2" readonly>{{ markdown }}</textarea>
+<button type="button" hidden data-copy-badge>Скопировать Markdown</button>
+<span role="status"></span>
+{% endif %}
